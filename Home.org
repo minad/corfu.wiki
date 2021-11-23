@@ -16,3 +16,17 @@
 (define-key corfu-map [remap move-beginning-of-line] #'corfu-beginning-of-prompt)
 (define-key corfu-map [remap move-end-of-line] #'corfu-end-of-prompt)
 #+end_src
+
+* Transfer to the minibuffer
+
+If you want to transfer the Corfu popup completion to the minibuffer during the
+process you can use the function ~corfu-move-to-minibuffer~ which is defined in
+terms of ~consult-completion-in-region~. Maybe this is sometimes useful?
+
+#+begin_src emacs-lisp
+  (defun corfu-move-to-minibuffer ()
+    (interactive)
+    (let (completion-cycle-threshold completion-cycling)
+      (apply #'consult-completion-in-region completion-in-region--data)))
+  (define-key corfu-map "\M-m" #'corfu-move-to-minibuffer)
+#+end_src
