@@ -31,3 +31,26 @@ terms of ~consult-completion-in-region~. Maybe this is sometimes useful?
       (apply #'consult-completion-in-region completion-in-region--data)))
   (define-key corfu-map "\M-m" #'corfu-move-to-minibuffer)
 #+end_src
+
+* Using CAPE to tweak and combine CAPF's
+
+Corfu works with traditional Emacs completion backends called completion at point functions (CAPF's).  [[https://github.com/minad/cape][Cape]] provides some additional simple backends as CAPF's, which can be used directly. It also allows you to _tweak_ them, and even /composite/ them.  This examples shows how to set up emacs-lisp mode with a "super-capf" composed of two different sources: the normal ~elisp-completion-at-point~ completions and dabbrev candidates from ~cape-dabbrev~.  This is great while hacking on emacs-lisp files, when the symbols aren't yet known to Emacs, for example.  Corfu will pop-up with /both/ symbols known to emacs, and (as a backup) additional matching symbols it finds in the file. I put a minimum length of 5 characters to avoid small word pollution. 
+
+It also adds ~cape-file~ to the list of completion at point functions, to try as a "back-up", e.g. in strings and comments.  It also shows how to use another cool cape feature to add a custom /predicate/.  The predicate is a function which gets the candidate, and return t if it shoudl be kept.  This one drops keywords from the emacs-lisp candidate list, unless the completion text starts with a `:'. There are lots of ways to composite together and tweak CAPFs, to supplement your mode's completions. 
+
+#+begin_src emacs-lisp
+  (defun my/ignore-elisp-keywords (cand)
+    (or (not (keywordp cand))
+	(eq (char-after (car completion-in-region--data)) ?:)))
+
+  (defun my/setup-elisp ()
+    (setq-local completion-at-point-functions
+		`(,(cape-super-capf
+		    (cape-capf-with-predicate
+		     #'elisp-completion-at-point
+		     #'my/ignore-elisp-keywords)
+		    #'cape-dabbrev)
+		  cape-file)
+		cape-dabbrev-min-length 5))
+  (add-hook 'emacs-lisp-mode-hook #'my/setup-elisp))
+#+end_src
