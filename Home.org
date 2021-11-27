@@ -1,10 +1,10 @@
-* Configuring corfu for lsp with orderless
+* Configuring corfu for lsp-mode with orderless
 
 [[https://github.com/emacs-lsp/lsp-mode][lsp-mode]] and [[https://github.com/joaotavora/eglot][eglot]] are two emacs packages which provide completions for a wide array of languages and types.  They do this by consulting external LSP server processes.  LSP servers look at the text in the region and send a list of suggested completions.  Corfu works very well with these modes, with some tuning.  
 
 The main thing you need to tune is the completion style. LSP servers do not know about or respect the "completion style" in emacs (they have their own "styles"). For example, with text ~foo~ they may provide completions ~foobar, frodo, tofoo, atafondilo~, etc.  So here the local emacs style you configure matters.  If you have setup a "prefix-only" emacs style like ~basic~, all those completions the LSP server provided will be _filtered_; only ~foobar~ in the list above will be shown.  An example of a much more flexible and powerful emacs completion style is [[https://github.com/oantolin/orderless][orderless]], which can find text anywhere in the string. You can even use spaces in the buffer to add additional regex or normal searches.  And the beauty is with corfu and orderless, this filtering and selection happens instantly in Emacs, without having to re-contact the LSP server!  This can be much faster for slow servers. 
 
-Here's a basic config for corfu to work with lsp-mode & orderless:
+Here's a basic config for corfu to work with lsp-mode & orderless (eglot works fairly well out of the box):
 
 #+begin_src emacs-lisp
 (use-package cape)  ;; Optional
@@ -17,7 +17,7 @@ Here's a basic config for corfu to work with lsp-mode & orderless:
 (use-package lsp-mode
   :after cape orderless
   :custom
-  (lsp-completion-provider :none) ; we use corfu
+  (lsp-completion-provider :none) ; we use corfu!
   :init
   (defun my/orderless-dispatch-passthrough-first (_pattern index _total). ;; Optional
     (if (eq index 0) 'orderless-flex))
