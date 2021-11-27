@@ -4,6 +4,10 @@
 array of languages and types. They do this by consulting external LSP server
 processes. LSP servers look at the text in the region and send a list of
 suggested completions. Corfu works very well with these modes, with some tuning.
+Eglot works fairly well out of the box, therefore we focus on lsp-mode in the
+following.
+
+** Example configuration with flex
 
 The main thing you need to tune is the completion style. LSP servers do not know
 about or respect the "completion style" in emacs (they have their own "styles").
@@ -11,6 +15,24 @@ For example, with text ~foo~ they may provide completions ~foobar, frodo, tofoo,
 atafondillo~, etc. So here the local emacs style you configure matters. If you
 have setup a "prefix-only" emacs style like ~basic~, all those completions the LSP
 server provided will be _filtered_; only ~foobar~ in the list above will be shown.
+If you want to use a builtin completion style it is recommended to either use
+~substring~ or ~flex~. The ~substring~ style is slightly matches substrings, you will
+get the candidates ~foobar~ and ~tofoo~. The ~flex~ style matches all of the candidates.
+
+#+begin_src emacs-lisp
+  (quail-use-package lsp-mode
+    :custom
+    (lsp-completion-provider :none) ; we use corfu!
+    :init
+    (defun my/lsp-mode-setup-completion ()
+      (setf (alist-get 'styles (alist-get 'lsp-capf completion-category-defaults))
+            '(flex))) ;; Configure flex
+    :hook
+    (lsp-completion-mode . my/lsp-mode-setup-completion))
+#+end_src
+
+** Basic example configuration with orderless
+
 An example of a much more flexible and powerful emacs completion style is
 [[https://github.com/oantolin/orderless][orderless]], which can find text anywhere in the string. You can even use spaces
 in the buffer to add additional regex or normal searches. And the beauty is with
@@ -18,44 +40,68 @@ corfu and orderless, this filtering and selection happens instantly in Emacs,
 without having to re-contact the LSP server! This can be much faster for slow
 servers.
 
-Here's a basic config for corfu to work with lsp-mode & orderless (eglot works
-fairly well out of the box):
-
 #+begin_src emacs-lisp
-(use-package cape)  ;; Optional
+  (use-package orderless
+    :init
+    ;; Tune the global completion style settings to your liking!
+    ;; This affects the minibuffer and non-lsp completion at point.
+    (setq completion-styles '(orderless partial-completion)
+          completion-category-defaults nil
+          completion-category-overrides nil))
 
-(use-package orderless
-  :init
-  (setq completion-styles '(orderless partial-completion basic) ; tune to your liking
-        completion-category-defaults nil))
-
-(use-package lsp-mode
-  :after cape orderless
-  :custom
-  (lsp-completion-provider :none) ; we use corfu!
-  :init
-  (defun my/orderless-dispatch-passthrough-first (_pattern index _total). ;; Optional
-    (if (eq index 0) 'orderless-flex))
-
-  (defun my/lsp-mode-setup-completion ()
-    (setf (alist-get 'styles
-		     (alist-get 'lsp-capf completion-category-defaults))
-	  '(orderless))
-    (make-local-variable 'orderless-style-dispatchers)    ;; Optional
-    (cl-pushnew #'my/orderless-dispatch-passthrough-first ;; Optional
-		orderless-style-dispatchers)
-    (setq-local completion-at-point-functions             ;; Optional
-		(list (cape-capf-buster #'lsp-completion-at-point))))
-
-  :hook
-  (lsp-completion-mode . my/lsp-mode-setup-completion))
+  (use-package lsp-mode
+    :custom
+    (lsp-completion-provider :none) ; we use corfu!
+    :init
+    (defun my/lsp-mode-setup-completion ()
+      (setf (alist-get 'styles (alist-get 'lsp-capf completion-category-defaults))
+            '(orderless))) ;; Configure orderless
+    :hook
+    (lsp-completion-mode . my/lsp-mode-setup-completion))
 #+end_src
+
+** Advanced example configuration with orderless
 
 To make sure every single completion candidate comes through, we use orderless'
 "dispatcher" capability to setup the ~orderless-flex~ style for its 1st search
 term (the string you are completing). You can skip this if you prefer to filter
 a bit what the lsp servers has provided when corfu first pops up (I mean, did I
 really type ~foo~ if I wanted ~atafondillo~?).
+
+#+begin_src emacs-lisp
+  ;; Optional cape package.
+  ;; See the Cape README more more tweaks!
+  (use-package cape)
+
+  (use-package orderless
+    :init
+    ;; Tune the global completion style settings to your liking!
+    ;; This affects the minibuffer and non-lsp completion at point.
+    (setq completion-styles '(orderless partial-completion)
+          completion-category-defaults nil
+          completion-category-overrides nil))
+
+  (use-package lsp-mode
+    :custom
+    (lsp-completion-provider :none) ; we use corfu!
+
+    :init
+    (defun my/orderless-dispatch-flex-first (pattern index _total)
+      (and (eq index 0) 'orderless-flex pattern))
+
+    (defun my/lsp-mode-setup-completion ()
+      (setf (alist-get 'styles (alist-get 'lsp-capf completion-category-defaults))
+            '(orderless)))
+
+    ;; Optionally configure the first word as flex filtered.
+    (add-hook 'orderless-style-dispatchers #'my/orderless-dispatch-flex-first nil 'local)
+
+    ;; Optionally configure the cape-capf-buster.
+    (setq-local completion-at-point-functions (list (cape-capf-buster #'lsp-completion-at-point)))
+
+    :hook
+    (lsp-completion-mode . my/lsp-mode-setup-completion))
+#+end_src
 
 The one additional feature we have used here is [[https://github.com/minad/cape][cape]]'s ~cape-capf-buster~. This
 also isn't entirely necessary, but it gives some nicer behavior when you alter
