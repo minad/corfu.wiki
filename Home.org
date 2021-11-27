@@ -54,3 +54,32 @@ It also adds ~cape-file~ to the list of completion at point functions, to try as
 		cape-dabbrev-min-length 5))
   (add-hook 'emacs-lisp-mode-hook #'my/setup-elisp))
 #+end_src
+
+* Auto-commit 
+
+Corfu allows you to specify a ~corfu-commit-predicate~, which you can use to instruct corfu whether to auto-commit completion candidates.  It's run after every new key event.  In the example below, the candidate is auto-committed when "." is entered, but not after a space (e.g. for orderless regexps), on any key aside from space if only one candidate exists, and when the 1st candidate is an exact match for what you have typed in the buffer on a wide variety of key presses
+
+#+begin_src emacs-lisp
+  (defun my/corfu-commit-predicate ()
+    "Auto-commit candidates if:
+1. A "." is typed, except after a SPACE.
+2. A selection was made, aside from entering SPACE.
+3. Just one candidate exists, and we continue to non-symbol info. 
+4. The 1st match is exact."
+    (cond
+     ((seq-contains-p (this-command-keys-vector) ?.) 
+      (or (string-empty-p (car corfu--input))
+	  (not (string= (substring (car corfu--input) -1) " "))))
+
+     ((/= corfu--index corfu--preselect) ; a selection was made
+      (not (seq-contains-p (this-command-keys-vector) ? )))
+
+     ((eq corfu--total 1) ;just one candidate
+      (seq-intersection (this-command-keys-vector) [?: ?, ?\) ?\] ?\( ? ]))
+     
+     ((and corfu--input ; exact 1st match
+	   (string-equal (substring (car corfu--input) corfu--base)
+			 (car corfu--candidates)))
+      (seq-intersection (this-command-keys-vector) [?: ?. ?, ?\) ?\] ?\" ?' ? ]))))
+  (setq corfu-commit-predicate #'my/corfu-commit-predicate))
+#+end_src
