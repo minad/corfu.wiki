@@ -34,7 +34,7 @@ get the candidates ~foobar~ and ~tofoo~. The ~flex~ style matches all of the can
 **** Basic example configuration with orderless
 
 An example of a much more flexible and powerful Emacs completion style is
-[[https://github.com/oantolin/orderless][orderless]], which can find text anywhere in the string. You can even use spaces
+[[https://github.com/oantolin/orderless][Orderless]], which can find text anywhere in the string. You can even use spaces
 in the buffer to add additional regex or normal searches. And the beauty is with
 Corfu and Orderless, this filtering and selection happens instantly in Emacs,
 without having to re-contact the LSP server! This can be much faster for slow
