@@ -7,7 +7,7 @@ suggested completions. Corfu works very well with these modes, with some tuning.
 Eglot works fairly well out of the box, therefore we focus on lsp-mode in the
 following.
 
-** Example configuration with flex
+**** Example configuration with flex
 
 The main thing you need to tune is the completion style. LSP servers do not know
 about or respect the "completion style" in emacs (they have their own "styles").
@@ -31,7 +31,7 @@ get the candidates ~foobar~ and ~tofoo~. The ~flex~ style matches all of the can
     (lsp-completion-mode . my/lsp-mode-setup-completion))
 #+end_src
 
-** Basic example configuration with orderless
+**** Basic example configuration with orderless
 
 An example of a much more flexible and powerful emacs completion style is
 [[https://github.com/oantolin/orderless][orderless]], which can find text anywhere in the string. You can even use spaces
@@ -60,7 +60,7 @@ servers.
     (lsp-completion-mode . my/lsp-mode-setup-completion))
 #+end_src
 
-** Advanced example configuration with orderless
+**** Advanced example configuration with orderless
 
 To make sure every single completion candidate comes through, we use orderless'
 "dispatcher" capability to setup the ~orderless-flex~ style for its 1st search
