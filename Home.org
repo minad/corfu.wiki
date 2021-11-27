@@ -1,4 +1,4 @@
-* Configuring corfu for lsp-mode with orderless
+* Configuring Corfu for Lsp-mode with Orderless
 
 [[https://github.com/emacs-lsp/lsp-mode][lsp-mode]] and [[https://github.com/joaotavora/eglot][eglot]] are two emacs packages which provide completions for a wide
 array of languages and types. They do this by consulting external LSP server
