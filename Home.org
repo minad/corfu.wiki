@@ -1,10 +1,10 @@
 * Configuring Corfu for Lsp-mode
 
-[[https://github.com/emacs-lsp/lsp-mode][lsp-mode]] and [[https://github.com/joaotavora/eglot][eglot]] are two emacs packages which provide completions for a wide
+[[https://github.com/emacs-lsp/lsp-mode][Lsp-mode]] and [[https://github.com/joaotavora/eglot][Eglot]] are two emacs packages which provide completions for a wide
 array of languages and types. They do this by consulting external LSP server
 processes. LSP servers look at the text in the region and send a list of
 suggested completions. Corfu works very well with these modes, with some tuning.
-Eglot works fairly well out of the box, therefore we focus on lsp-mode in the
+Eglot works fairly well out of the box, therefore we focus on Lsp-mode in the
 following.
 
 **** Example configuration with flex
@@ -33,10 +33,10 @@ get the candidates ~foobar~ and ~tofoo~. The ~flex~ style matches all of the can
 
 **** Basic example configuration with orderless
 
-An example of a much more flexible and powerful emacs completion style is
+An example of a much more flexible and powerful Emacs completion style is
 [[https://github.com/oantolin/orderless][orderless]], which can find text anywhere in the string. You can even use spaces
 in the buffer to add additional regex or normal searches. And the beauty is with
-corfu and orderless, this filtering and selection happens instantly in Emacs,
+Corfu and Orderless, this filtering and selection happens instantly in Emacs,
 without having to re-contact the LSP server! This can be much faster for slow
 servers.
 
@@ -62,10 +62,10 @@ servers.
 
 **** Advanced example configuration with orderless
 
-To make sure every single completion candidate comes through, we use orderless'
+To make sure every single completion candidate comes through, we use Orderless'
 "dispatcher" capability to setup the ~orderless-flex~ style for its 1st search
 term (the string you are completing). You can skip this if you prefer to filter
-a bit what the lsp servers has provided when corfu first pops up (I mean, did I
+a bit what the LSP servers has provided when Corfu first pops up (I mean, did I
 really type ~foo~ if I wanted ~atafondillo~?).
 
 #+begin_src emacs-lisp
@@ -103,13 +103,13 @@ really type ~foo~ if I wanted ~atafondillo~?).
     (lsp-completion-mode . my/lsp-mode-setup-completion))
 #+end_src
 
-The one additional feature we have used here is [[https://github.com/minad/cape][cape]]'s ~cape-capf-buster~. This
+The one additional feature we have used here is [[https://github.com/minad/cape][Cape]]'s ~cape-capf-buster~. This
 also isn't entirely necessary, but it gives some nicer behavior when you alter
 the original text during completion (e.g. while completing ~get~, you delete back
 to ~ge~).
 
 See below for examples of grouping results from other completion sources using
-cape.
+Cape.
 
 * Additional movement commands
 
