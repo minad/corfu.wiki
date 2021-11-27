@@ -16,6 +16,8 @@ Here's a basic config for corfu to work with lsp-mode & orderless:
 
 (use-package lsp-mode
   :after cape orderless
+  :custom
+  (lsp-completion-provider :none) ; we use corfu
   :init
   (defun my/orderless-dispatch-passthrough-first (_pattern index _total). ;; Optional
     (if (eq index 0) 'orderless-flex))
