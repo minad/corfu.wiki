@@ -4,7 +4,7 @@
 
 The main thing you need to tune is the completion style. LSP servers do not know about or respect the "completion style" in emacs (they have their own "styles"). For example, with text ~foo~ they may provide completions ~foobar, frodo, tofoo, atafodo~, etc.  So here the local emacs style you configure matters.  If you have setup a "prefix-only" emacs style like ~basic~, all those completions the LSP server provided will be _filtered_; only ~foobar~ in the list above will be shown.  An example of a much more flexible and powerful emacs completion style is [[https://github.com/oantolin/orderless][orderless]], which can find text anywhere in the string. You can even use spaces in the buffer to add additional regex or normal searches!  And the beauty is with corfu and orderless, this filtering and selection happens instantly in Emacs, without having to re-contact the LSP server!  This can be much faster for slow servers. 
 
-Here's a basic config:  
+Here's a basic config for corfu to work with lsp-mode & orderless:
 
 #+begin_src emacs-lisp
 (use-package cape)
