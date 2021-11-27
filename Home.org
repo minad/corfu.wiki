@@ -87,7 +87,7 @@ really type ~foo~ if I wanted ~atafondillo~?).
 
     :init
     (defun my/orderless-dispatch-flex-first (pattern index _total)
-      (and (eq index 0) 'orderless-flex pattern))
+      (and (eq index 0) 'orderless-flex))
 
     (defun my/lsp-mode-setup-completion ()
       (setf (alist-get 'styles (alist-get 'lsp-capf completion-category-defaults))
