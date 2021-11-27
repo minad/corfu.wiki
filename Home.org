@@ -16,7 +16,7 @@ atafondillo~, etc. So here the local emacs style you configure matters. If you
 have setup a "prefix-only" emacs style like ~basic~, all those completions the LSP
 server provided will be _filtered_; only ~foobar~ in the list above will be shown.
 If you want to use a builtin completion style it is recommended to either use
-~substring~ or ~flex~. The ~substring~ style is slightly matches substrings, you will
+~substring~ or ~flex~. The ~substring~ style is slightly limited in that it matches substrings only, so you will
 get the candidates ~foobar~ and ~tofoo~. The ~flex~ style matches all of the candidates.
 
 #+begin_src emacs-lisp
