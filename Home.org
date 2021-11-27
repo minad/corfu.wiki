@@ -36,7 +36,9 @@ Here's a basic config for corfu to work with lsp-mode & orderless:
 
 To make sure every single completion candidate comes through, we use orderless' "dispatcher" capability to setup the ~orderless-flex~ style for its 1st search term (the string you are completing). You can skip this if you prefer to filter a bit what the lsp servers has provided when corfu first pops up (I mean, did I really type ~foo~ if I wanted ~atafondilo~?).
 
-The one additional feature we have used here is [[https://github.com/minad/cape][cape]]'s ~cape-capf-buster~.  This also isn't entirely necessary, but it gives some nicer behavior when you alter the original text during completion (e.g. completing ~get~ you delete back to ~ge~).  See below for examples of grouping results from other completion sources using cape. 
+The one additional feature we have used here is [[https://github.com/minad/cape][cape]]'s ~cape-capf-buster~.  This also isn't entirely necessary, but it gives some nicer behavior when you alter the original text during completion (e.g. while completing ~get~, you delete back to ~ge~).  
+
+See below for examples of grouping results from other completion sources using cape. 
 
 * Additional movement commands
 
