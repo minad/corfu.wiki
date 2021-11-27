@@ -1,10 +1,25 @@
 * Configuring corfu for lsp-mode with orderless
 
-[[https://github.com/emacs-lsp/lsp-mode][lsp-mode]] and [[https://github.com/joaotavora/eglot][eglot]] are two emacs packages which provide completions for a wide array of languages and types.  They do this by consulting external LSP server processes.  LSP servers look at the text in the region and send a list of suggested completions.  Corfu works very well with these modes, with some tuning.  
+[[https://github.com/emacs-lsp/lsp-mode][lsp-mode]] and [[https://github.com/joaotavora/eglot][eglot]] are two emacs packages which provide completions for a wide
+array of languages and types. They do this by consulting external LSP server
+processes. LSP servers look at the text in the region and send a list of
+suggested completions. Corfu works very well with these modes, with some tuning.
 
-The main thing you need to tune is the completion style. LSP servers do not know about or respect the "completion style" in emacs (they have their own "styles"). For example, with text ~foo~ they may provide completions ~foobar, frodo, tofoo, atafondillo~, etc.  So here the local emacs style you configure matters.  If you have setup a "prefix-only" emacs style like ~basic~, all those completions the LSP server provided will be _filtered_; only ~foobar~ in the list above will be shown.  An example of a much more flexible and powerful emacs completion style is [[https://github.com/oantolin/orderless][orderless]], which can find text anywhere in the string. You can even use spaces in the buffer to add additional regex or normal searches.  And the beauty is with corfu and orderless, this filtering and selection happens instantly in Emacs, without having to re-contact the LSP server!  This can be much faster for slow servers. 
+The main thing you need to tune is the completion style. LSP servers do not know
+about or respect the "completion style" in emacs (they have their own "styles").
+For example, with text ~foo~ they may provide completions ~foobar, frodo, tofoo,
+atafondillo~, etc. So here the local emacs style you configure matters. If you
+have setup a "prefix-only" emacs style like ~basic~, all those completions the LSP
+server provided will be _filtered_; only ~foobar~ in the list above will be shown.
+An example of a much more flexible and powerful emacs completion style is
+[[https://github.com/oantolin/orderless][orderless]], which can find text anywhere in the string. You can even use spaces
+in the buffer to add additional regex or normal searches. And the beauty is with
+corfu and orderless, this filtering and selection happens instantly in Emacs,
+without having to re-contact the LSP server! This can be much faster for slow
+servers.
 
-Here's a basic config for corfu to work with lsp-mode & orderless (eglot works fairly well out of the box):
+Here's a basic config for corfu to work with lsp-mode & orderless (eglot works
+fairly well out of the box):
 
 #+begin_src emacs-lisp
 (use-package cape)  ;; Optional
@@ -21,7 +36,7 @@ Here's a basic config for corfu to work with lsp-mode & orderless (eglot works f
   :init
   (defun my/orderless-dispatch-passthrough-first (_pattern index _total). ;; Optional
     (if (eq index 0) 'orderless-flex))
-  
+
   (defun my/lsp-mode-setup-completion ()
     (setf (alist-get 'styles
 		     (alist-get 'lsp-capf completion-category-defaults))
@@ -36,11 +51,19 @@ Here's a basic config for corfu to work with lsp-mode & orderless (eglot works f
   (lsp-completion-mode . my/lsp-mode-setup-completion))
 #+end_src
 
-To make sure every single completion candidate comes through, we use orderless' "dispatcher" capability to setup the ~orderless-flex~ style for its 1st search term (the string you are completing). You can skip this if you prefer to filter a bit what the lsp servers has provided when corfu first pops up (I mean, did I really type ~foo~ if I wanted ~atafondillo~?).
+To make sure every single completion candidate comes through, we use orderless'
+"dispatcher" capability to setup the ~orderless-flex~ style for its 1st search
+term (the string you are completing). You can skip this if you prefer to filter
+a bit what the lsp servers has provided when corfu first pops up (I mean, did I
+really type ~foo~ if I wanted ~atafondillo~?).
 
-The one additional feature we have used here is [[https://github.com/minad/cape][cape]]'s ~cape-capf-buster~.  This also isn't entirely necessary, but it gives some nicer behavior when you alter the original text during completion (e.g. while completing ~get~, you delete back to ~ge~).  
+The one additional feature we have used here is [[https://github.com/minad/cape][cape]]'s ~cape-capf-buster~. This
+also isn't entirely necessary, but it gives some nicer behavior when you alter
+the original text during completion (e.g. while completing ~get~, you delete back
+to ~ge~).
 
-See below for examples of grouping results from other completion sources using cape. 
+See below for examples of grouping results from other completion sources using
+cape.
 
 * Additional movement commands
 
@@ -78,9 +101,24 @@ terms of ~consult-completion-in-region~. Maybe this is sometimes useful?
 
 * Using CAPE to tweak and combine CAPF's
 
-Corfu works with traditional Emacs completion backends called completion at point functions (CAPF's).  [[https://github.com/minad/cape][Cape]] provides some additional simple backends as CAPF's, which can be used directly. It also allows you to _tweak_ them, and even /composite/ them.  This examples shows how to set up emacs-lisp mode with a "super-capf" composed of two different sources: the normal ~elisp-completion-at-point~ completions and dabbrev candidates from ~cape-dabbrev~.  This is great while hacking on emacs-lisp files, when the symbols aren't yet known to Emacs, for example.  Corfu will pop-up with /both/ symbols known to emacs, and (as a backup) additional matching symbols it finds in the file. I put a minimum length of 5 characters to avoid small word pollution. 
+Corfu works with traditional Emacs completion backends called completion at
+point functions (CAPF's). [[https://github.com/minad/cape][Cape]] provides some additional simple backends as
+CAPF's, which can be used directly. It also allows you to _tweak_ them, and even
+/composite/ them. This examples shows how to set up emacs-lisp mode with a
+"super-capf" composed of two different sources: the normal
+~elisp-completion-at-point~ completions and dabbrev candidates from ~cape-dabbrev~.
+This is great while hacking on emacs-lisp files, when the symbols aren't yet
+known to Emacs, for example. Corfu will pop-up with /both/ symbols known to emacs,
+and (as a backup) additional matching symbols it finds in the file. I put a
+minimum length of 5 characters to avoid small word pollution.
 
-It also adds ~cape-file~ to the list of completion at point functions, to try as a "back-up", e.g. in strings and comments.  It also shows how to use another cool cape feature to add a custom /predicate/.  The predicate is a function which gets the candidate, and return t if it shoudl be kept.  This one drops keywords from the emacs-lisp candidate list, unless the completion text starts with a `:'. There are lots of ways to composite together and tweak CAPFs, to supplement your mode's completions. 
+It also adds ~cape-file~ to the list of completion at point functions, to try as a
+"back-up", e.g. in strings and comments. It also shows how to use another cool
+cape feature to add a custom /predicate/. The predicate is a function which gets
+the candidate, and return t if it shoudl be kept. This one drops keywords from
+the emacs-lisp candidate list, unless the completion text starts with a `:'.
+There are lots of ways to composite together and tweak CAPFs, to supplement your
+mode's completions.
 
 #+begin_src emacs-lisp
   (defun my/ignore-elisp-keywords (cand)
@@ -96,22 +134,28 @@ It also adds ~cape-file~ to the list of completion at point functions, to try as
 		    #'cape-dabbrev)
 		  cape-file)
 		cape-dabbrev-min-length 5))
-  (add-hook 'emacs-lisp-mode-hook #'my/setup-elisp))
+  (add-hook 'emacs-lisp-mode-hook #'my/setup-elisp)
 #+end_src
 
-* Auto-commit 
+* Auto-commit
 
-Corfu allows you to specify a ~corfu-commit-predicate~, which you can use to instruct corfu whether to auto-commit completion candidates.  It's run after every new key event.  In the example below, the candidate is auto-committed when "." is entered, but not after a space (e.g. for orderless regexps), on any key aside from space if only one candidate exists, and when the 1st candidate is an exact match for what you have typed in the buffer on a wide variety of key presses
+Corfu allows you to specify a ~corfu-commit-predicate~, which you can use to
+instruct corfu whether to auto-commit completion candidates. It's run after
+every new key event. In the example below, the candidate is auto-committed when
+"." is entered, but not after a space (e.g. for orderless regexps), on any key
+aside from space if only one candidate exists, and when the 1st candidate is an
+exact match for what you have typed in the buffer on a wide variety of key
+presses
 
 #+begin_src emacs-lisp
   (defun my/corfu-commit-predicate ()
     "Auto-commit candidates if:
 1. A "." is typed, except after a SPACE.
 2. A selection was made, aside from entering SPACE.
-3. Just one candidate exists, and we continue to non-symbol info. 
+3. Just one candidate exists, and we continue to non-symbol info.
 4. The 1st match is exact."
     (cond
-     ((seq-contains-p (this-command-keys-vector) ?.) 
+     ((seq-contains-p (this-command-keys-vector) ?.)
       (or (string-empty-p (car corfu--input))
 	  (not (string= (substring (car corfu--input) -1) " "))))
 
@@ -120,10 +164,10 @@ Corfu allows you to specify a ~corfu-commit-predicate~, which you can use to ins
 
      ((eq corfu--total 1) ;just one candidate
       (seq-intersection (this-command-keys-vector) [?: ?, ?\) ?\] ?\( ? ]))
-     
+
      ((and corfu--input ; exact 1st match
 	   (string-equal (substring (car corfu--input) corfu--base)
 			 (car corfu--candidates)))
       (seq-intersection (this-command-keys-vector) [?: ?. ?, ?\) ?\] ?\" ?' ? ]))))
-  (setq corfu-commit-predicate #'my/corfu-commit-predicate))
+  (setq corfu-commit-predicate #'my/corfu-commit-predicate)
 #+end_src
