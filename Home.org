@@ -17,15 +17,24 @@ Here's a basic config for corfu to work with lsp-mode & orderless:
 (use-package lsp-mode
   :after cape orderless
   :init
-  (defun my/lsp-mode-use-orderless-and-bust-cache ()
+  (defun my/orderless-dispatch-passthrough-first (_pattern index _total)
+    (if (eq index 0) 'orderless-flex))
+  
+  (defun my/lsp-mode-setup-completion ()
     (setf (alist-get 'styles
 		     (alist-get 'lsp-capf completion-category-defaults))
 	  '(orderless))
+    (make-local-variable 'orderless-style-dispatchers)
+    (cl-pushnew #'my/orderless-dispatch-passthrough-first
+		orderless-style-dispatchers)
     (setq-local completion-at-point-functions
 		(list (cape-capf-buster #'lsp-completion-at-point))))
+
   :hook
-  (lsp-completion-mode . my/lsp-mode-use-orderless-and-bust-cache))
+  (lsp-completion-mode . my/lsp-mode-setup-completion))
 #+end_src
+
+To make sure every completion candidate comes through, we use orderless' "dispatcher" capability to setup the ~orderless-flex~ style for the 1st argument. 
 
 The one additional feature we have used here is [[https://github.com/minad/cape][cape]]'s ~cape-capf-buster~.  This isn't entirely necessary, but it gives some nicer behavior when you alter the original text during completion (e.g. completing ~get~ you delete back to ~ge~).  See below for examples of grouping results from other completion sources using cape. 
 
