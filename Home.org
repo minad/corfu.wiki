@@ -70,7 +70,7 @@ really type ~foo~ if I wanted ~atafondillo~?).
 
 #+begin_src emacs-lisp
   ;; Optional cape package.
-  ;; See the Cape README more more tweaks!
+  ;; See the Cape README for more tweaks!
   (use-package cape)
 
   (use-package orderless
