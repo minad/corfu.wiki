@@ -18,7 +18,7 @@ Here's a basic config for corfu to work with lsp-mode & orderless:
   :after cape orderless
   :init
   (defun my/orderless-dispatch-passthrough-first (_pattern index _total). ;; Optional
-    (if (eq index 0) 'orderless-flex)) ; or just (if (eq index 0) "") 
+    (if (eq index 0) 'orderless-flex))
   
   (defun my/lsp-mode-setup-completion ()
     (setf (alist-get 'styles
@@ -34,7 +34,7 @@ Here's a basic config for corfu to work with lsp-mode & orderless:
   (lsp-completion-mode . my/lsp-mode-setup-completion))
 #+end_src
 
-To make sure every single completion candidate comes through, we use orderless' "dispatcher" capability to setup the ~orderless-flex~ style for its 1st search term (the string you are completing). You can also just set it to "" (see above), if you don't care to highlight the matching elements (very fast).  You can even skip this if you prefer to filter a bit what the lsp servers has provided when corfu first pops up (I mean, did I really type ~foo~ if I wanted ~atafondilo~?).
+To make sure every single completion candidate comes through, we use orderless' "dispatcher" capability to setup the ~orderless-flex~ style for its 1st search term (the string you are completing). You can skip this if you prefer to filter a bit what the lsp servers has provided when corfu first pops up (I mean, did I really type ~foo~ if I wanted ~atafondilo~?).
 
 The one additional feature we have used here is [[https://github.com/minad/cape][cape]]'s ~cape-capf-buster~.  This also isn't entirely necessary, but it gives some nicer behavior when you alter the original text during completion (e.g. while completing ~get~, you delete back to ~ge~).  
 
