@@ -22,7 +22,7 @@ get the candidates ~foobar~ and ~tofoo~. The ~flex~ style matches all of the can
 #+begin_src emacs-lisp
   (quail-use-package lsp-mode
     :custom
-    (lsp-completion-provider :none) ; we use corfu!
+    (lsp-completion-provider :none) ;; we use Corfu!
     :init
     (defun my/lsp-mode-setup-completion ()
       (setf (alist-get 'styles (alist-get 'lsp-capf completion-category-defaults))
@@ -51,7 +51,7 @@ servers.
 
   (use-package lsp-mode
     :custom
-    (lsp-completion-provider :none) ; we use corfu!
+    (lsp-completion-provider :none) ;; we use Corfu!
     :init
     (defun my/lsp-mode-setup-completion ()
       (setf (alist-get 'styles (alist-get 'lsp-capf completion-category-defaults))
@@ -83,7 +83,7 @@ really type ~foo~ if I wanted ~atafondillo~?).
 
   (use-package lsp-mode
     :custom
-    (lsp-completion-provider :none) ; we use corfu!
+    (lsp-completion-provider :none) ;; we use Corfu!
 
     :init
     (defun my/orderless-dispatch-flex-first (pattern index _total)
