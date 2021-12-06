@@ -220,7 +220,7 @@ presses
 
 * Auto commands
 
-If Corfu is not triggering completion with ~corfu-auto~ it can be the case that the command was not called with `self-insert-command`, e.g. in c/c++ code ~>~ and ~<~ prefixes are triggered with ~c-electric-lt-gt~.
+If Corfu is not triggering completion with ~corfu-auto~ it can be the case that the command was not called with ~self-insert-command~, e.g. in c/c++ code ~>~ and ~<~ prefixes are triggered with ~c-electric-lt-gt~.
 
 You can fix this by specifying your own list of ~corfu-auto-commands~, e.g. using the tested ones [[https://github.com/company-mode/company-mode/blob/8b58e5895c2eaf8686de0e25c807b00fdb205c7a/company.el#L641][from Company]]:
 
