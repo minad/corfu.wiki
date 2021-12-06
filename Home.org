@@ -220,17 +220,8 @@ presses
 
 * Auto commands
 
-If Corfu is not triggering completion with ~corfu-auto~ it can be the case that the command was not called with ~self-insert-command~, e.g. in c/c++ code ~>~ and ~<~ prefixes are triggered with ~c-electric-lt-gt~.
-
-You can fix this by specifying your own list of ~corfu-auto-commands~, e.g. using the tested ones [[https://github.com/company-mode/company-mode/blob/8b58e5895c2eaf8686de0e25c807b00fdb205c7a/company.el#L641][from Company]]:
+If Corfu is not triggering completion with ~corfu-auto~ it can be the case that the command was not called with ~self-insert-command~ or one of the other commands registered in the list ~corfu-auto-commands~. You can fix this by adding the commands you are missing to the list.
 
 #+begin_src emacs-lisp
-;; or use :custom with use-package
-(setq corfu-auto-commands '(self-insert-command
-                            org-self-insert-command
-                            orgtbl-self-insert-command
-                            c-scope-operator
-                            c-electric-colon
-                            c-electric-lt-gt
-                            c-electric-slash))
+(add-to-list 'corfu-auto-commands 'some-special-insert-command)
 #+end_src
