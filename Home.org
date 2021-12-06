@@ -218,7 +218,7 @@ presses
   (setq corfu-commit-predicate #'my/corfu-commit-predicate)
 #+end_src
 
-* Auto commands
+* Auto trigger commands
 
 If Corfu is not triggering completion with ~corfu-auto~ it can be the case that the command was not called with ~self-insert-command~ or one of the other commands registered in the list ~corfu-auto-commands~. You can fix this by adding the commands you are missing to the list.
 
