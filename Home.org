@@ -174,7 +174,7 @@ mode's completions.
   (defun my/setup-elisp ()
     (setq-local completion-at-point-functions
 		`(,(cape-super-capf
-		    (cape-capf-with-predicate
+		    (cape-capf-predicate
 		     #'elisp-completion-at-point
 		     #'my/ignore-elisp-keywords)
 		    #'cape-dabbrev)
