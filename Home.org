@@ -20,7 +20,7 @@ If you want to use a builtin completion style it is recommended to either use
 get the candidates ~foobar~ and ~tofoo~. The ~flex~ style matches all of the candidates.
 
 #+begin_src emacs-lisp
-  (quail-use-package lsp-mode
+  (use-package lsp-mode
     :custom
     (lsp-completion-provider :none) ;; we use Corfu!
     :init
