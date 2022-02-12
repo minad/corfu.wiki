@@ -185,8 +185,13 @@ mode's completions.
 
 * Auto-commit
 
-Corfu allows you to specify a ~corfu-commit-predicate~, which you can use to
-instruct corfu whether to auto-commit completion candidates. It's run after
++Corfu allows you to specify a corfu-commit-predicate, which you can use to
+instruct corfu whether to auto-commit completion candidates.+
+
+*Update: As of Feb, 2022, this corfu-commit-predicate has been removed.  The following is left for reference.*
+
+
+It's run after
 every new key event. In the example below, the candidate is auto-committed when
 "." is entered, but not after a space (e.g. for orderless regexps), on any key
 aside from space if only one candidate exists, and when the 1st candidate is an
