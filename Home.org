@@ -1,11 +1,22 @@
+* Configuring Corfu for Eglot
+
+Eglot should work fairly well out of the box with Corfu. However Eglot adjusts the completion styles. It sets the style for the `eglot` category to `flex` in `completion-category-defaults`. If you want to use Corfu in combination with Orderless or another completion style you can override this setting:
+
+#+begin_src emacs-lisp
+;; Option 1: Specify explicitly to use Orderless for Eglot
+(setq completion-category-overrides '((eglot (styles orderless)))))
+
+;; Option 2: Undo the Eglot modification of completion-category-defaults
+(with-eval-after-load 'eglot
+   (setq completion-category-defaults nil))
+#+end_src
+
 * Configuring Corfu for Lsp-mode
 
 [[https://github.com/emacs-lsp/lsp-mode][Lsp-mode]] and [[https://github.com/joaotavora/eglot][Eglot]] are two emacs packages which provide completions for a wide
 array of languages and types. They do this by consulting external LSP server
 processes. LSP servers look at the text in the region and send a list of
 suggested completions. Corfu works very well with these modes, with some tuning.
-Eglot works fairly well out of the box, therefore we focus on Lsp-mode in the
-following.
 
 **** Example configuration with flex
 
