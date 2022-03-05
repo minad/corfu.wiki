@@ -151,12 +151,6 @@ If you additionally use =corfu-doc=, then the same situation above also applies 
 childframes created by =corfu-doc=. To fix analogously, use the following code:
 
 #+begin_src emacs-lisp
-(advice-add #'corfu-doc--redirect-focus :override
-            (defun +corfu-doc--redirect-focus ()
-              (redirect-frame-focus corfu-doc--frame
-                                    (or (frame-parent corfu-doc--frame)
-                                        exwm-workspace--current))))
-
 (advice-add #'corfu-doc--make-frame :around
             (defun +corfu-doc--make-frame-a (oldfun &rest args)
               (cl-letf (((symbol-function #'frame-parent)
@@ -166,6 +160,12 @@ childframes created by =corfu-doc=. To fix analogously, use the following code:
                 (apply oldfun args))
               (when exwm--connection
                 (set-frame-parameter corfu-doc--frame 'parent-frame nil))))
+
+(advice-add #'corfu-doc--redirect-focus :override
+            (defun +corfu-doc--redirect-focus ()
+              (redirect-frame-focus corfu-doc--frame
+                                    (or (frame-parent corfu-doc--frame)
+                                        exwm-workspace--current))))
 #+end_src
 
 * Additional movement commands
