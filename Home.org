@@ -124,10 +124,9 @@ Cape.
 
 * Configuring Corfu for EXWM
 
-If you use Corfu in the minibuffer directly below an X11 window, the Corfu
-childframe is displayed below the X11 window, rendering candidates invisible. In
-order to keep all candidates visible in this scenario, specifically with EXWM
-enabled, use the following code:
+If you use Corfu in the minibuffer below an X11 window, the Corfu
+childframe is displayed beneath the X11 window, rendering candidates invisible. In
+order to keep all candidates visible in this scenario use the following code:
 
 #+begin_src emacs-lisp
 (advice-add #'corfu--make-frame :around
