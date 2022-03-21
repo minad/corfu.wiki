@@ -4,7 +4,7 @@ Eglot should work fairly well out of the box with Corfu. However Eglot adjusts t
 
 #+begin_src emacs-lisp
 ;; Option 1: Specify explicitly to use Orderless for Eglot
-(setq completion-category-overrides '((eglot (styles orderless)))))
+(setq completion-category-overrides '((eglot (styles orderless))))
 
 ;; Option 2: Undo the Eglot modification of completion-category-defaults
 (with-eval-after-load 'eglot
