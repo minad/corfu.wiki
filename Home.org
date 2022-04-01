@@ -1,6 +1,6 @@
 * Configuring Corfu for Eglot
 
-Eglot should work fairly well out of the box with Corfu. However Eglot adjusts the completion styles. It sets the style for the `eglot` category to `flex` in `completion-category-defaults`. If you want to use Corfu in combination with Orderless or another completion style you can override this setting:
+Eglot works well out of the box with Corfu. However Eglot adjusts the completion styles. It sets the style for the ~eglot~ category to ~flex~ in ~completion-category-defaults~. If you want to use Corfu in combination with Orderless or another completion style you can override this setting:
 
 #+begin_src emacs-lisp
 ;; Option 1: Specify explicitly to use Orderless for Eglot
