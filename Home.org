@@ -56,7 +56,7 @@ servers.
     :init
     ;; Tune the global completion style settings to your liking!
     ;; This affects the minibuffer and non-lsp completion at point.
-    (setq completion-styles '(orderless partial-completion)
+    (setq completion-styles '(orderless partial-completion basic)
           completion-category-defaults nil
           completion-category-overrides nil))
 
@@ -88,7 +88,7 @@ really type ~foo~ if I wanted ~atafondillo~?).
     :init
     ;; Tune the global completion style settings to your liking!
     ;; This affects the minibuffer and non-lsp completion at point.
-    (setq completion-styles '(orderless partial-completion)
+    (setq completion-styles '(orderless partial-completion basic)
           completion-category-defaults nil
           completion-category-overrides nil))
 
