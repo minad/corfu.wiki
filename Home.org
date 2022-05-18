@@ -241,8 +241,7 @@ mode's completions.
 
 Here's an example of cape working to combine emacs-lisp and dabbrev completion candidates, with corfu, kind-icons, and orderless completion style in-buffer:
 
-![image](https://user-images.githubusercontent.com/93749/169111128-088ae219-a4e1-433d-8051-37b00d503917.png)
-
+[[https://user-images.githubusercontent.com/93749/169111128-088ae219-a4e1-433d-8051-37b00d503917.png]]
 
 * Auto trigger commands
 
