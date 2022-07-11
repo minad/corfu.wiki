@@ -277,7 +277,6 @@ With this configuration, the candidates are sorted by =prescient-sort= and selec
 
 (advice-add #'corfu--insert :before #'dima-corfu-prescient-remember)
 
-(setq corfu-sort-length-alpha #'prescient-sort)
 (setq corfu-sort-function #'prescient-sort)
 (setq corfu-sort-override-function #'prescient-sort)
 #+end_src
