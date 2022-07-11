@@ -264,3 +264,20 @@ If Corfu is not triggering completion with ~corfu-auto~ it can be the case that 
 #+begin_src emacs-lisp
 (add-to-list 'corfu-auto-commands 'some-special-insert-command)
 #+end_src
+
+* Using together with [[https://github.com/raxod502/prescient.el][prescient.el]]
+
+With this configuration, the candidates are sorted by =prescient-sort= and selecting one candidate from the Corfu popup updates prescient's sorting. 
+
+#+begin_src emacs-lisp
+(defun dima-corfu-prescient-remember (&rest _)
+  "Advice for `corfu--insert.'"
+  (when (>= corfu--index 0)
+    (prescient-remember (nth corfu--index corfu--candidates))))
+
+(advice-add #'corfu--insert :before #'dima-corfu-prescient-remember)
+
+(setq corfu-sort-length-alpha #'prescient-sort)
+(setq corfu-sort-function #'prescient-sort)
+(setq corfu-sort-override-function #'prescient-sort)
+#+end_src
