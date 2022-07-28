@@ -231,7 +231,7 @@ minimum length of 5 characters to avoid small word pollution.
 It also adds ~cape-file~ to the list of completion at point functions, to try as a
 "back-up", e.g. in strings and comments. It also shows how to use another cool
 cape feature to add a custom /predicate/. The predicate is a function which gets
-the candidate, and return t if it shoudl be kept. This one drops keywords from
+the candidate, and return t if it should be kept. This one drops keywords from
 the emacs-lisp candidate list, unless the completion text starts with a `:'.
 There are lots of ways to composite together and tweak CAPFs, to supplement your
 mode's completions.
