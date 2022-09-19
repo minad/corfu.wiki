@@ -19,11 +19,11 @@ If you use the orderless completion style and your lsp server doesn't give all c
 
 You'll have to consult your lsp server for it's configuration details, but elisp alists mapping to json can be added to =eglot-workspace-configuration=,. Here is an example for haskell-language-server requesting 200 completions:
 
-```elisp
+#+begin_src emacs-lisp
 (setq-default eglot-workspace-configuration
       '((haskell
 	 (maxCompletions . 200))))
-```
+#+end_src
 
 * Configuring Corfu for Lsp-mode
 
