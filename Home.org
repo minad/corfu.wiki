@@ -1,3 +1,7 @@
+* Corfu video overview
+
+See [[https://www.youtube.com/watch?v=Vx0bSKF4y78][this video]] for a nice overview of corfu and a bit about cape, as well as a comparison with other tools. 
+
 * Configuring Corfu for Eglot
 
 Eglot works well out of the box with Corfu. However Eglot adjusts the completion styles. It sets the style for the ~eglot~ category to ~flex~ in ~completion-category-defaults~. This is a reasonable way to get all of the lsp server's completions. If you want to use Corfu in combination with Orderless or another completion style you can override this setting:
