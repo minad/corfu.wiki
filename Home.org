@@ -1,6 +1,6 @@
 * Corfu video overview
 
-See [[https://www.youtube.com/watch?v=Vx0bSKF4y78][this video]] for a nice overview of corfu and a bit about cape, as well as a comparison with other tools. 
+See [[https://www.youtube.com/watch?v=Vx0bSKF4y78][this video]] for a nice overview of corfu and a bit about cape, as well as a comparison with other tools.
 
 * Configuring Corfu for Eglot
 
@@ -260,6 +260,21 @@ mode's completions.
 Here's an example of cape working to combine emacs-lisp and dabbrev completion candidates, with corfu, kind-icons, and orderless completion style in-buffer:
 
 [[https://user-images.githubusercontent.com/93749/169111128-088ae219-a4e1-433d-8051-37b00d503917.png]]
+
+** Making a Cape Super CAPF for Eglot
+
+When we’re in ~eglot-mode~ we want more than the ~eglot-completion-at-point~ function provides.  In the following example, we use Cape’s ~cape-super-capf~ function to compose our own completion at point using [[https://github.com/joaotavora/eglot][eglot]]’s ~eglot-completion-at-point~, [[https://github.com/minad/tempel][tempel]]’s ~tempel-expand~ and Cape’s ~cape-file~.
+
+#+begin_src emacs-lisp
+  (defun my/eglot-capf ()
+    (setq-local completion-at-point-functions
+                (list (cape-super-capf
+                       #'eglot-completion-at-point
+                       #'tempel-expand
+                       #'cape-file))))
+  
+  (add-hook 'eglot-managed-mode-hook #'my/eglot-capf)
+#+end_src
 
 * Auto trigger commands
 
