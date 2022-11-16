@@ -286,17 +286,9 @@ If Corfu is not triggering completion with ~corfu-auto~ it can be the case that 
 
 * Using together with [[https://github.com/raxod502/prescient.el][prescient.el]]
 
-With this configuration, the candidates are sorted by =prescient-completion-sort= and selecting one candidate from the Corfu popup updates prescient's sorting. When not using the =prescient= completion style, one could instead just use the function =prescient-sort=.
+=prescient.el= is a sorting and filtering package. An integration package is available for Corfu: =corfu-prescient= (available on MELPA). The mode provided by the package configures the filtering settings that Corfu uses (~completion-styles~ and family) buffer locally and configures Corfu's sorting globally.
 
-#+begin_src emacs-lisp
-(defun dima-corfu-prescient-remember (&rest _)
-  "Advice for `corfu--insert.'"
-  (when (>= corfu--index 0)
-    (prescient-remember (nth corfu--index corfu--candidates))))
-
-(advice-add #'corfu--insert :before #'dima-corfu-prescient-remember)
-
-(setq completion-styles '(prescient basic))
-(setq corfu-sort-function #'prescient-completion-sort)
-(setq corfu-sort-override-function #'prescient-completion-sort)
+#+begin_src
+;; After installing the package
+(corfu-prescient-mode 1)
 #+end_src
