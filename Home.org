@@ -36,7 +36,7 @@ You'll have to consult your lsp server for it's configuration details, but elisp
 
 * Configuring Corfu for Lsp-mode
 
-[https://github.com/emacs-lsp/lsp-mode][Lsp-mode]] is an Emacs packages which provide completions for a wide
+[[https://github.com/emacs-lsp/lsp-mode][Lsp-mode]] is an Emacs packages which provide completions for a wide
 array of languages and types. It do this by consulting external LSP server
 processes. LSP servers look at the text in the region and send a list of
 suggested completions.
