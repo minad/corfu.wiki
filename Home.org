@@ -5,7 +5,7 @@ See [[https://www.youtube.com/watch?v=Vx0bSKF4y78][this video]] for a nice overv
 * Configuring Corfu for Eglot
 
 [[https://github.com/joaotavora/eglot][Eglot]] is an Emacs packages which provide completions for a wide
-array of languages and types. It do this by consulting external LSP server
+array of languages and types. It does this by consulting external LSP server
 processes. LSP servers look at the text in the region and send a list of
 suggested completions.
 
