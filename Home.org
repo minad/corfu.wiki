@@ -297,3 +297,32 @@ If Corfu is not triggering completion with ~corfu-auto~ it can be the case that 
 ;; After installing the package
 (corfu-prescient-mode 1)
 #+end_src
+
+* TAB-and-Go completion
+
+In TAB-and-Go style, if a candidate is selected, then further input commits that candidate unless it is the first one. In order that the first candidate is also committed on further input, add this to your configuration:
+
+#+begin_src emacs-lisp
+(dolist (c (list (cons "SPC" " ")
+		 (cons "." ".")
+		 (cons "," ",")
+	         (cons ":" ":")
+	         (cons ")" ")")
+	         (cons "}" "}")
+	         (cons "]" "]")))
+  (define-key corfu-map (kbd (car c)) `(lambda ()
+					 (interactive)
+					 (corfu-insert)
+					 (insert ,(cdr c)))))
+#+end_src
+
+This list can be modified to accommodate anyone's needs. Note that the inclusion of space assumes that the completion style is "basic". Also note that the inclusion of "." disables regex search within the candidate list.
+A simpler version only including space is this:
+
+#+begin_src emacs-lisp
+(define-key corfu-map (kbd "SPC") (lambda ()
+				    (interactive)
+				    (corfu-insert)
+				    (insert " ")))
+
+#+end_src
