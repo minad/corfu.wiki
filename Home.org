@@ -9,7 +9,11 @@ array of languages and types. It does this by consulting external LSP server
 processes. LSP servers look at the text in the region and send a list of
 suggested completions.
 
-Eglot works well out of the box with Corfu. However Eglot adjusts the completion styles. It sets the style for the ~eglot~ category to ~flex~ in ~completion-category-defaults~. This is a reasonable way to get all of the lsp server's completions. If you want to use Corfu in combination with Orderless or another completion style you can override this setting:
+Eglot works well out of the box with Corfu. However Eglot adjusts the completion
+styles. It sets the style for the ~eglot~ category to ~flex~ in
+~completion-category-defaults~. This is a reasonable way to get all of the lsp
+server's completions. If you want to use Corfu in combination with Orderless or
+another completion style you can override this setting:
 
 #+begin_src emacs-lisp
 ;; Option 1: Specify explicitly to use Orderless for Eglot
@@ -31,7 +35,7 @@ You'll have to consult your lsp server for it's configuration details, but elisp
 #+begin_src emacs-lisp
 (setq-default eglot-workspace-configuration
       '((haskell
-	 (maxCompletions . 200))))
+         (maxCompletions . 200))))
 #+end_src
 
 * Configuring Corfu for Lsp-mode
@@ -50,8 +54,9 @@ atafondillo~, etc. So here the local emacs style you configure matters. If you
 have setup a "prefix-only" emacs style like ~basic~, all those completions the LSP
 server provided will be _filtered_; only ~foobar~ in the list above will be shown.
 If you want to use a builtin completion style it is recommended to either use
-~substring~ or ~flex~. The ~substring~ style is slightly limited in that it matches substrings only, so you will
-get the candidates ~foobar~ and ~tofoo~. The ~flex~ style matches all of the candidates.
+~substring~ or ~flex~. The ~substring~ style is slightly limited in that it matches
+substrings only, so you will get the candidates ~foobar~ and ~tofoo~. The ~flex~ style
+matches all of the candidates.
 
 #+begin_src emacs-lisp
   (use-package lsp-mode
@@ -147,9 +152,9 @@ Cape.
 
 * Configuring Corfu for EXWM
 
-If you use Corfu in the minibuffer below an X11 window, the Corfu
-childframe is displayed beneath the X11 window, rendering candidates invisible. In
-order to keep all candidates visible in this scenario use the following code:
+If you use Corfu in the minibuffer below an X11 window, the Corfu childframe is
+displayed beneath the X11 window, rendering candidates invisible. In order to
+keep all candidates visible in this scenario use the following code:
 
 #+begin_src emacs-lisp
 (advice-add #'corfu--make-frame :around
@@ -170,7 +175,9 @@ order to keep all candidates visible in this scenario use the following code:
 #+end_src
 
 If you additionally use =corfu-doc=, then the same situation above also applies to
-childframes created by =corfu-doc=. To fix analogously, use the following code:
+child frames created by =corfu-doc=. To fix analogously, use the following code.
+Note that =corfu-doc= has been deprecated in favor of the =corfu-popupinfo=
+extension, which is part of Corfu itself.
 
 #+begin_src emacs-lisp
 (advice-add #'corfu-doc--make-frame :around
@@ -248,17 +255,17 @@ mode's completions.
 #+begin_src emacs-lisp
   (defun my/ignore-elisp-keywords (cand)
     (or (not (keywordp cand))
-	(eq (char-after (car completion-in-region--data)) ?:)))
+        (eq (char-after (car completion-in-region--data)) ?:)))
 
   (defun my/setup-elisp ()
     (setq-local completion-at-point-functions
-		`(,(cape-super-capf
-		    (cape-capf-predicate
-		     #'elisp-completion-at-point
-		     #'my/ignore-elisp-keywords)
-		    #'cape-dabbrev)
-		  cape-file)
-		cape-dabbrev-min-length 5))
+                `(,(cape-super-capf
+                    (cape-capf-predicate
+                     #'elisp-completion-at-point
+                     #'my/ignore-elisp-keywords)
+                    #'cape-dabbrev)
+                  cape-file)
+                cape-dabbrev-min-length 5))
   (add-hook 'emacs-lisp-mode-hook #'my/setup-elisp)
 #+end_src
 
@@ -268,7 +275,10 @@ Here's an example of cape working to combine emacs-lisp and dabbrev completion c
 
 ** Making a Cape Super CAPF for Eglot
 
-When we’re in ~eglot-mode~ we want more than the ~eglot-completion-at-point~ function provides.  In the following example, we use Cape’s ~cape-super-capf~ function to compose our own completion at point using [[https://github.com/joaotavora/eglot][eglot]]’s ~eglot-completion-at-point~, [[https://github.com/minad/tempel][tempel]]’s ~tempel-expand~ and Cape’s ~cape-file~.
+When we’re in ~eglot-mode~ we want more than the ~eglot-completion-at-point~
+function provides. In the following example, we use Cape’s ~cape-super-capf~
+function to compose our own completion at point using [[https://github.com/joaotavora/eglot][eglot]]’s
+~eglot-completion-at-point~, [[https://github.com/minad/tempel][tempel]]’s ~tempel-expand~ and Cape’s ~cape-file~.
 
 #+begin_src emacs-lisp
   (defun my/eglot-capf ()
@@ -277,13 +287,16 @@ When we’re in ~eglot-mode~ we want more than the ~eglot-completion-at-point~ f
                        #'eglot-completion-at-point
                        #'tempel-expand
                        #'cape-file))))
-  
+
   (add-hook 'eglot-managed-mode-hook #'my/eglot-capf)
 #+end_src
 
 * Auto trigger commands
 
-If Corfu is not triggering completion with ~corfu-auto~ it can be the case that the command was not called with ~self-insert-command~ or one of the other commands registered in the list ~corfu-auto-commands~. You can fix this by adding the commands you are missing to the list.
+If Corfu is not triggering completion with ~corfu-auto~ it can be the case that
+the command was not called with ~self-insert-command~ or one of the other commands
+registered in the list ~corfu-auto-commands~. You can fix this by adding the
+commands you are missing to the list.
 
 #+begin_src emacs-lisp
 (add-to-list 'corfu-auto-commands 'some-special-insert-command)
@@ -291,7 +304,10 @@ If Corfu is not triggering completion with ~corfu-auto~ it can be the case that 
 
 * Using together with [[https://github.com/raxod502/prescient.el][prescient.el]]
 
-=prescient.el= is a sorting and filtering package. An integration package is available for Corfu: =corfu-prescient= (available on MELPA). The mode provided by the package configures the filtering settings that Corfu uses (~completion-styles~ and family) buffer locally and configures Corfu's sorting globally.
+=prescient.el= is a sorting and filtering package. An integration package is
+available for Corfu: =corfu-prescient= (available on MELPA). The mode provided by
+the package configures the filtering settings that Corfu uses (~completion-styles~
+and family) buffer locally and configures Corfu's sorting globally.
 
 #+begin_src
 ;; After installing the package
@@ -300,29 +316,33 @@ If Corfu is not triggering completion with ~corfu-auto~ it can be the case that 
 
 * TAB-and-Go completion
 
-In TAB-and-Go style, if a candidate is selected, then further input commits that candidate unless it is the first one. In order that the first candidate is also committed on further input, add this to your configuration:
+In TAB-and-Go style, if a candidate is selected, then further input commits that
+candidate unless it is the first one. In order that the first candidate is also
+committed on further input, add this to your configuration:
 
 #+begin_src emacs-lisp
 (dolist (c (list (cons "SPC" " ")
-		 (cons "." ".")
-		 (cons "," ",")
-	         (cons ":" ":")
-	         (cons ")" ")")
-	         (cons "}" "}")
-	         (cons "]" "]")))
+                 (cons "." ".")
+                 (cons "," ",")
+                 (cons ":" ":")
+                 (cons ")" ")")
+                 (cons "}" "}")
+                 (cons "]" "]")))
   (define-key corfu-map (kbd (car c)) `(lambda ()
-					 (interactive)
-					 (corfu-insert)
-					 (insert ,(cdr c)))))
+                                         (interactive)
+                                         (corfu-insert)
+                                         (insert ,(cdr c)))))
 #+end_src
 
-This list can be modified to accommodate anyone's needs. Note that the inclusion of space assumes that the completion style is "basic". Also note that the inclusion of "." disables regex search within the candidate list.
-A simpler version only including space is this:
+This list can be modified to accommodate anyone's needs. Note that the inclusion
+of space assumes that the completion style is "basic". Also note that the
+inclusion of "." disables regex search within the candidate list. A simpler
+version only including space is this:
 
 #+begin_src emacs-lisp
 (define-key corfu-map (kbd "SPC") (lambda ()
-				    (interactive)
-				    (corfu-insert)
-				    (insert " ")))
+                                    (interactive)
+                                    (corfu-insert)
+                                    (insert " ")))
 
 #+end_src
