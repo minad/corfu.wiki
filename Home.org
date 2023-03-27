@@ -10,7 +10,8 @@ LSP server processes. LSP servers look at the text in the region and send a list
 suggested completions. The LSP protocol is not aware of Emacs completion styles, so the list of 
 completions will be whatever is implemented in the language server.
 
-*This important point is worth repeating: * configuring orderless or any other "flexible" completion style within Emacs will not affect what completions your LSP server provides.  These styles are nevertheless useful for quickly filtering the list of returned candidates, as long as you keep this limitation in mind.
+*This important point is worth repeating*: configuring orderless or any other "flexible" completion style within Emacs will not affect what completions your LSP server provides.  These styles are nevertheless useful for quickly filtering the list of returned candidates, as long as you keep this limitation in mind.
+
 
 **** Force update of Eglot completion candidates while typing
 
