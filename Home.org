@@ -24,6 +24,20 @@ another completion style you can override this setting:
    (setq completion-category-defaults nil))
 #+end_src
 
+**** Force update of Eglot completion candidates while typing
+
+Currently Eglot expects that the external CAPF called on every change to the
+string to be completed, like is done by Company. As a result, when typing a word
+slowly with auto-completion, the list of completion candidates is not be updated
+properly. This can be fixed via the ~cape-capf-buster~ wrapper from [[https://github.com/minad/cape][Cape]]:
+
+#+begin_src emacs-lisp
+  (require 'cape)
+  (advice-add 'eglot-completion-at-point :around #'cape-capf-buster)
+#+end_src
+
+See [[https://github.com/joaotavora/eglot/discussions/1127#discussioncomment-5431683][this discussion]] of the issue on the Eglot github page and thanks [@jdtsmith](https://github.com/jdtsmith) for suggesting ~cape-capf-buster~ in [[https://github.com/joaotavora/eglot/discussions/1127#discussioncomment-5433170][this comment]].
+
 **** Requesting more completions from your lsp server with =eglot-workspace-configuration=
 
 If you use the orderless completion style and your lsp server doesn't give all completions from =Data.Vector.= or =java.util.list.= that exist, you may wish to request more completions from the server to filter them with orderless.
