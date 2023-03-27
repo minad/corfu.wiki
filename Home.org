@@ -5,17 +5,36 @@ See [[https://www.youtube.com/watch?v=Vx0bSKF4y78][this video]] for a nice overv
 * Configuring Corfu for Eglot
 
 [[https://github.com/joaotavora/eglot][Eglot]] is an Emacs packages which provide completions for a wide
-array of languages and types. It does this by consulting external LSP server
+array of languages and types. It does this by consulting external LSP language server
 processes. LSP servers look at the text in the region and send a list of
-suggested completions.
+suggested completions. Corfu can be used with Eglot in two modes of operation:
 
-*** Force update of Eglot completion candidates while typing
+1. Rely on the LSP server to provide an up-to-date list of fitting completion candidates.
 
-The LSP server assumes that the candidates are retrieved on every change to the
-buffer. Therefore, Eglot expects that the CAPF is called on every change to the
-string to be completed, like is done by Company. As a result, when typing a word
-slowly with auto-completion, the list of completion candidates is not be updated
-and only post-filtered by the completion style. This behavior can be changed
+
+2. Use Eglot to generate a big set of possible completion candidates when first invoking the completion and
+   then filter the candidates in Corfu using completion-styles. The downside is that it requires sending a large
+   initial number of completion candidates over JSONRPC which might impact the performance of Eglot and goes against
+   the idea of letting the LSP server do all the heavy lifting of providing completions.
+
+The two modes of operation can be achieved via different, non-compatible configurations, that are explained below:
+
+*** 1. Mode: Use Eglot to provide continuously updated candidates
+
+This is the usage recommended by the Eglot author. The LSP server assumes that the candidates
+are retrieved on every change to the buffer and we can rely on the LSP server to do the heavy lifting
+and provide a continuously update list of completions. The problem is that LSP servers are unaware of Emacs
+completion-styles, therefore the candidates from the language server are only post-filtered
+by the completion style.
+
+An issue with this usage is that Corfu by default only generates the list of candidates
+once at the beginning of a completion session and doesn't update it while the word is being typed.
+This can be problematic, as language servers often only provide limited
+list of completions. Therefore, when typing slowly,
+Corfu might miss a possible completion, because the initial list of candidates was missing
+the intended string.
+
+This behavior can be changed
 with the ~cape-capf-buster~ wrapper from [[https://github.com/minad/cape][Cape]],
 which ensures that the candidates are always obtained again from the server.
 
@@ -30,7 +49,11 @@ Orderless. This matters in particular if your language server returns many candi
 (or even a complete set of candidates) right away on the first invocation of
 completion. See the next section.
 
-*** Configuring a different completion style like Orderless
+*** 2. Mode: Filter list of all possible completions with completion-style like Orderless
+
+Instead of relying on the LSP server to continuously filter the list of possible completions,
+we can use it to provide a large list of possible completions once at the start of the
+completion and then filter that list with a completion-style.
 
 Eglot adjusts the completion styles. It sets the style for the ~eglot~ category to
 ~flex~ in ~completion-category-defaults~. This is a reasonable way to get all of the
@@ -47,7 +70,7 @@ or another completion style you can override this setting.
 #+end_src
 
 It only works if Eglot returns sufficiently many candidates in the first place.
-Then the completion style like Orderless is actually useful to post-filter the
+Then, a completion style like Orderless is actually useful to post-filter the
 candidates. Note that it may be necessary to increase the number of returned
 candidates as described in the next section.
 
@@ -78,9 +101,10 @@ an example for haskell-language-server to request 200 completion candidates:
 
 * Configuring Corfu for LSP mode
 
-[[https://github.com/emacs-lsp/lsp-mode][Lsp-mode]] is an Emacs packages which provide completions for a wide
-array of languages and types. It does this by consulting external LSP server
-processes. LSP servers look at the text in the region and send a list of
+[[https://github.com/emacs-lsp/lsp-mode][LSP mode]] is an Emacs package which
+provides an alternative to Eglot as an LSP client for Emacs. Like Eglot, it provides
+completions for a wide array of languages and types. It does this by consulting
+external LSP server processes. LSP servers look at the text in the region and send a list of
 suggested completions.
 
 **** Example configuration with flex
