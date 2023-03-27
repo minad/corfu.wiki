@@ -38,7 +38,7 @@ properly. This can be fixed via the ~cape-capf-buster~ wrapper from [[https://gi
 
 See [[https://github.com/joaotavora/eglot/discussions/1127#discussioncomment-5431683][this discussion]] of the issue on the Eglot github page and thanks [@jdtsmith](https://github.com/jdtsmith) for suggesting ~cape-capf-buster~ in [[https://github.com/joaotavora/eglot/discussions/1127#discussioncomment-5433170][this comment]].
 
-**** Requesting more completions from your lsp server with =eglot-workspace-configuration=
+**** Requesting more completions from your lsp server with ~eglot-workspace-configuration~
 
 If you use the orderless completion style and your lsp server doesn't give all completions from =Data.Vector.= or =java.util.list.= that exist, you may wish to request more completions from the server to filter them with orderless.
 
