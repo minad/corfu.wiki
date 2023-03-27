@@ -9,16 +9,6 @@ array of languages and types. It does this by consulting external LSP language s
 processes. LSP servers look at the text in the region and send a list of
 suggested completions. Corfu can be used with Eglot in two modes of operation:
 
-1. Rely on the LSP server to provide an up-to-date list of fitting completion candidates.
-
-
-2. Use Eglot to generate a big set of possible completion candidates when first invoking the completion and
-   then filter the candidates in Corfu using completion-styles. The downside is that it requires sending a large
-   initial number of completion candidates over JSONRPC which might impact the performance of Eglot and goes against
-   the idea of letting the LSP server do all the heavy lifting of providing completions.
-
-The two modes of operation can be achieved via different, non-compatible configurations, that are explained below:
-
 *** 1. Mode: Use Eglot to provide continuously updated candidates
 
 This is the usage recommended by the Eglot author. The LSP server assumes that the candidates
