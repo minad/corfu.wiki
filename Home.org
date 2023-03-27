@@ -11,13 +11,13 @@ suggested completions.
 
 *** Force update of Eglot completion candidates while typing
 
-The Lsp server assumes that the candidates are retrieved on every change to the
-buffer. Therefore Eglot expects that the CAPF is called on every change to the
+The LSP server assumes that the candidates are retrieved on every change to the
+buffer. Therefore, Eglot expects that the CAPF is called on every change to the
 string to be completed, like is done by Company. As a result, when typing a word
 slowly with auto-completion, the list of completion candidates is not be updated
 and only post-filtered by the completion style. This behavior can be changed
-with the ~cape-capf-buster~ wrapper from [[https://github.com/minad/cape][Cape]], which ensures that the candidates
-are always obtained again from the server.
+with the ~cape-capf-buster~ wrapper from [[https://github.com/minad/cape][Cape]],
+which ensures that the candidates are always obtained again from the server.
 
 #+begin_src emacs-lisp
   (advice-add 'eglot-completion-at-point :around #'cape-capf-buster)
@@ -26,7 +26,7 @@ are always obtained again from the server.
 On the other hand, retrieving the candidates on every key press can also be seen
 as a disadvantage, since it decreases performance. If the candidates are instead
 kept for longer we can use post-filtering with a completion style like
-Orderless. This matters in particular if your Lsp-server returns many candidates
+Orderless. This matters in particular if your language server returns many candidates
 (or even a complete set of candidates) right away on the first invocation of
 completion. See the next section.
 
@@ -34,7 +34,7 @@ completion. See the next section.
 
 Eglot adjusts the completion styles. It sets the style for the ~eglot~ category to
 ~flex~ in ~completion-category-defaults~. This is a reasonable way to get all of the
-Lsp server's completions. If you want to use Corfu in combination with Orderless
+LSP server's completions. If you want to use Corfu in combination with Orderless
 or another completion style you can override this setting.
 
 #+begin_src emacs-lisp
@@ -60,15 +60,15 @@ the list of returned candidates, as long as you keep this limitation in mind.
 
 If you use the orderless completion style and your lsp server doesn't give all
 completions from =Data.Vector.= or =java.util.list.= that exist, you may wish to
-request more completions from the server to filter them with orderless.
+request more completions from the server to filter them with Orderless.
 
-*WARNING*: Your lsp server likely limits completions due to performance concerns
+*WARNING*: Your LSP server likely limits completions due to performance concerns
 and raising the limit could cause performance issues. Keep this in mind for at
 least a few weeks after changing this setting.
 
-You'll have to consult your lsp server for it's configuration details, but elisp
-alists mapping to json can be added to =eglot-workspace-configuration=,. Here is
-an example for haskell-language-server requesting 200 completions:
+You'll have to consult your LSP server for it's configuration details, but Elisp
+alists mapping to JSON can be added to ~eglot-workspace-configuration~. Here is
+an example for haskell-language-server to request 200 completion candidates:
 
 #+begin_src emacs-lisp
 (setq-default eglot-workspace-configuration
@@ -76,7 +76,7 @@ an example for haskell-language-server requesting 200 completions:
          (maxCompletions . 200))))
 #+end_src
 
-* Configuring Corfu for Lsp-mode
+* Configuring Corfu for LSP mode
 
 [[https://github.com/emacs-lsp/lsp-mode][Lsp-mode]] is an Emacs packages which provide completions for a wide
 array of languages and types. It does this by consulting external LSP server
