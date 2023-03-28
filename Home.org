@@ -72,9 +72,9 @@ candidates as described in the next section.
 LSP server provides. These styles are nevertheless useful for quickly filtering
 the list of returned candidates, as long as you keep this limitation in mind.
 
-*** Requesting more completions from your lsp server with ~eglot-workspace-configuration~
+*** Requesting more completions from your LSP server with ~eglot-workspace-configuration~
 
-If you use the orderless completion style and your lsp server doesn't give all
+If you use the Orderless completion style and your LSP server doesn't give all
 completions from =Data.Vector.= or =java.util.list.= that exist, you may wish to
 request more completions from the server to filter them with Orderless.
 
@@ -84,12 +84,11 @@ least a few weeks after changing this setting.
 
 You'll have to consult your LSP server for it's configuration details, but Elisp
 alists mapping to JSON can be added to ~eglot-workspace-configuration~. Here is an
-example for haskell-language-server to request 200 completion candidates:
+example for ~haskell-language-server~ to request 200 completion candidates:
 
 #+begin_src emacs-lisp
 (setq-default eglot-workspace-configuration
-      '((haskell
-         (maxCompletions . 200))))
+      '((haskell (maxCompletions . 200))))
 #+end_src
 
 * Configuring Corfu for LSP mode
