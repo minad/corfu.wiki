@@ -23,41 +23,40 @@ completion session and doesn't reload it while the word is being typed. This is
 advantageous for most ~completion-at-point-functions~ since it opens up caching
 opportunities. Eglot completion function doesn't refresh the completion table
 itself. This is problematic, as language servers often only provide limited list
-of completions. Therefore, when typing slowly, possible completion candidates
-may be missing, because the initial list was missing the intended string.
+of completions. Therefore, when using auto completion and typing slowly,
+possible completion candidates may be missing, because the initial list was
+missing the intended string.
 
 This behavior can be changed with the ~cape-capf-buster~ wrapper from [[https://github.com/minad/cape][Cape]], which
-ensures that the completion table is aggressively refreshed such that the
-candidates are always obtained again from the server.
+ensures that the completion table is refreshed such that the candidates are
+always obtained again from the server.
 
 #+begin_src emacs-lisp
   (advice-add 'eglot-completion-at-point :around #'cape-capf-buster)
 #+end_src
 
-Retrieving the candidates on every key press can also be seen as a disadvantage,
-since it decreases performance in exchange for accuracy. If the candidates are 
-instead kept for longer we can use post-filtering with a completion style like 
-Orderless. This matters in particular if your language server returns many 
-candidates (or even a complete set of candidates) right away on the first 
-invocation of completion. See the next section.
+Retrieving the candidates on every key press can be seen as a disadvantage,
+since it decreases performance. If the candidates are instead kept for longer we
+can use post-filtering with a completion style like Orderless. This matters in
+particular if your language server returns many candidates (or even a complete
+set of candidates) right away on the first invocation of completion. See the
+next section.
 
 *** 2. Mode: Filter list of all possible completions with completion-style like Orderless
 
 Instead of relying on the LSP server to continuously filter the list of possible
 completions, we can use it to provide a large list of possible completions once
-at the start of the completion and then filter that list with a
-completion-style.
+at the start of the completion and then filter that list with a completion
+style.
 
 Eglot adjusts the completion styles. It sets the style for the ~eglot~ category to
-~flex~ in ~completion-category-defaults~.  This is an implementation detail.  The ~flex~ 
-reference is *not*, we repeat, *not* doing any "flex" or "fuzzy" matching.  In LSP 
-interactions the pattern-matching logic -- the means in which a set of potential 
-completions is chosen according to some text you have typed -- is *fully* dictated 
-by the LSP server and completely outside Emacs's control.
+~flex~ in ~completion-category-defaults~. The ~flex~ style is *not* supposed to do any
+"flex" or "fuzzy" matching, Eglot uses it mainly to provide highlighting. In LSP
+interactions the completion candidate filtering logic is determined by the LSP
+server outside of Emacs's control.
 
-If you want to use Corfu in combination with Orderless or another completion style 
-you first have to be aware of the drawbacks, explained below, and then you
-override this setting at your own risk.
+If you want to use Eglot in combination with Orderless or another completion
+style you can override this setting. However please be aware of the limitations.
 
 #+begin_src emacs-lisp
 ;; Option 1: Specify explicitly to use Orderless for Eglot
@@ -68,23 +67,18 @@ override this setting at your own risk.
    (setq completion-category-defaults nil))
 #+end_src
 
-This will only works if Eglot returns *all* candidates in the first place.  Most servers
-do *not* do this, because it means vast amounts of information coming through
-inefficient and unavoidable JSONRPC communication.  If the server does *not* 
-guarantee returning the full set of candidates every time, you *will* miss 
-potentially valid completions.
-
-If the full-set of completions above is verified, a completion style like Orderless 
-can be useful to post-filter the candidates. 
-
-Note that it may be necessary to increase the number of returned candidates as 
-described in the next section.  This, in turn, may lead to GC-related sluggishness 
-due to using the LSP in ways for which it was not intended.
+This will only works if Eglot returns all or sufficiently many candidates in the
+first place. Servers usually limit the completion candidates to a small number,
+to avoid sending large amounts of data over the JSONRPC protocol. If the server
+does not guarantee returning all valid completions matching the prefix, you will
+miss potentially valid completions. Note that it may be necessary to increase
+the number of returned candidates as described in the next section. This may
+lead to higher GC pressure.
 
 *This important point is worth repeating*: Configuring Orderless or any other
 "flexible" completion style within Emacs will not affect what completions your
 LSP server provides. These styles are nevertheless useful for quickly filtering
-the list of returned candidates, if you keep all the above limitations in mind.
+the list of returned candidates, if you keep the limitations in mind.
 
 *** Requesting more completions from your LSP server with ~eglot-workspace-configuration~
 
