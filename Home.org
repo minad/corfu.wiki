@@ -50,7 +50,7 @@ at the start of the completion and then filter that list with a completion
 style.
 
 Eglot adjusts the completion styles. It sets the style for the ~eglot~ category to
-~flex~ in ~completion-category-defaults~. The ~flex~ style is *not* supposed to do any
+~flex~ in ~completion-category-defaults~. The ~flex~ style is not used to do any
 "flex" or "fuzzy" matching, Eglot uses it mainly to provide highlighting. In LSP
 interactions the completion candidate filtering logic is determined by the LSP
 server outside of Emacs's control.
@@ -77,7 +77,7 @@ lead to higher GC pressure.
 
 *This important point is worth repeating*: Configuring Orderless or any other
 "flexible" completion style within Emacs will not affect what completions your
-LSP server provides. These styles are nevertheless useful for quickly filtering
+LSP server provides. These styles can nevertheless be useful for quickly filtering
 the list of returned candidates, if you keep the limitations in mind.
 
 *** Requesting more completions from your LSP server with ~eglot-workspace-configuration~
