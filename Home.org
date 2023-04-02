@@ -27,12 +27,12 @@ of completions. Therefore, when using auto completion and typing slowly,
 possible completion candidates may be missing, because the initial list was
 missing the intended string.
 
-This behavior can be changed with the ~cape-capf-buster~ wrapper from [[https://github.com/minad/cape][Cape]], which
+This behavior can be changed with the cache buster from [[https://github.com/minad/cape][Cape]], which
 ensures that the completion table is refreshed such that the candidates are
 always obtained again from the server.
 
 #+begin_src emacs-lisp
-  (advice-add 'eglot-completion-at-point :around #'cape-capf-buster)
+  (advice-add 'eglot-completion-at-point :around #'cape-wrap-buster)
 #+end_src
 
 Retrieving the candidates on every key press can be seen as a disadvantage,
