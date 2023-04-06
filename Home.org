@@ -1,22 +1,135 @@
 * Corfu video overview
 
-See [[https://www.youtube.com/watch?v=Vx0bSKF4y78][this video]] for a nice overview of corfu and a bit about cape, as well as a comparison with other tools.
+See [[https://www.youtube.com/watch?v=Vx0bSKF4y78][this video]] for a nice overview of Corfu and a bit about Cape, as well as a
+comparison with other tools.
 
-* Configuring Corfu for Eglot
+* Configuring Corfu for LSP clients
+** Configuring Corfu for LSP-mode
 
-[[https://github.com/joaotavora/eglot][Eglot]] is an Emacs packages which provide completions for a wide array of
+Lsp-mode is an Emacs package which provides an LSP client for Emacs. It provides
+completions for a wide array of languages and types. It does this by consulting
+external LSP server processes. LSP servers look at the text in the region and
+send a list of suggested completions.
+
+*** Example configuration with flex
+
+The main thing you need to tune is the completion style. LSP servers do not know
+about or respect the "completion style" in Emacs (they have their own "styles").
+For example, with text ~foo~ they may provide completions ~foobar, frodo, tofoo,
+atafondillo~, etc. So here the local Emacs style you configure matters. If you
+have setup a "prefix-only" Emacs style like ~basic~, all those completions the LSP
+server provided will be filtered; only ~foobar~ in the list above will be shown.
+If you want to use a builtin completion style it is recommended to either use
+~substring~ or ~flex~. The ~substring~ style is slightly limited in that it matches
+substrings only, so you will get the candidates ~foobar~ and ~tofoo~. The ~flex~ style
+matches all of the candidates.
+
+#+begin_src emacs-lisp
+  (use-package lsp-mode
+    :custom
+    (lsp-completion-provider :none) ;; we use Corfu!
+    :init
+    (defun my/lsp-mode-setup-completion ()
+      (setf (alist-get 'styles (alist-get 'lsp-capf completion-category-defaults))
+            '(flex))) ;; Configure flex
+    :hook
+    (lsp-completion-mode . my/lsp-mode-setup-completion))
+#+end_src
+
+*** Basic example configuration with orderless
+
+An example of a much more flexible and powerful Emacs completion style is
+[[https://github.com/oantolin/orderless][Orderless]], which can find text anywhere in the string. You can even use spaces
+in the buffer to add additional regex or normal searches. And the beauty is with
+Corfu and Orderless, this filtering and selection happens instantly in Emacs,
+without having to re-contact the LSP server! This can be much faster for slow
+servers.
+
+#+begin_src emacs-lisp
+  (use-package orderless
+    :init
+    ;; Tune the global completion style settings to your liking!
+    ;; This affects the minibuffer and non-lsp completion at point.
+    (setq completion-styles '(orderless partial-completion basic)
+          completion-category-defaults nil
+          completion-category-overrides nil))
+
+  (use-package lsp-mode
+    :custom
+    (lsp-completion-provider :none) ;; we use Corfu!
+    :init
+    (defun my/lsp-mode-setup-completion ()
+      (setf (alist-get 'styles (alist-get 'lsp-capf completion-category-defaults))
+            '(orderless))) ;; Configure orderless
+    :hook
+    (lsp-completion-mode . my/lsp-mode-setup-completion))
+#+end_src
+
+*** Advanced example configuration with orderless
+
+To make sure every single completion candidate comes through, we use Orderless'
+"dispatcher" capability to setup the ~orderless-flex~ style for its 1st search
+term (the string you are completing). You can skip this if you prefer to filter
+a bit what the LSP servers has provided when Corfu first pops up (I mean, did I
+really type ~foo~ if I wanted ~atafondillo~?).
+
+#+begin_src emacs-lisp
+  ;; Optional cape package.
+  ;; See the Cape README for more tweaks!
+  (use-package cape)
+
+  (use-package orderless
+    :init
+    ;; Tune the global completion style settings to your liking!
+    ;; This affects the minibuffer and non-lsp completion at point.
+    (setq completion-styles '(orderless partial-completion basic)
+          completion-category-defaults nil
+          completion-category-overrides nil))
+
+  (use-package lsp-mode
+    :custom
+    (lsp-completion-provider :none) ;; we use Corfu!
+
+    :init
+    (defun my/orderless-dispatch-flex-first (_pattern index _total)
+      (and (eq index 0) 'orderless-flex))
+
+    (defun my/lsp-mode-setup-completion ()
+      (setf (alist-get 'styles (alist-get 'lsp-capf completion-category-defaults))
+            '(orderless)))
+
+    ;; Optionally configure the first word as flex filtered.
+    (add-hook 'orderless-style-dispatchers #'my/orderless-dispatch-flex-first nil 'local)
+
+    ;; Optionally configure the cape-capf-buster.
+    (setq-local completion-at-point-functions (list (cape-capf-buster #'lsp-completion-at-point)))
+
+    :hook
+    (lsp-completion-mode . my/lsp-mode-setup-completion))
+#+end_src
+
+The one additional feature we have used here is [[https://github.com/minad/cape][Cape]]'s ~cape-capf-buster~. This
+also isn't entirely necessary, but it gives some nicer behavior when you alter
+the original text during completion (e.g. while completing ~get~, you delete back
+to ~ge~).
+
+See below for examples of grouping results from other completion sources using
+Cape.
+
+** Configuring Corfu for Eglot
+
+Eglot is an Emacs packages which provide completions for a wide array of
 languages and types. It does this by consulting external LSP language server
 processes. LSP servers look at the text in the region and send a list of
 suggested completions. Corfu can be used with Eglot in two modes of operation:
 
 *** 1. Mode: Use Eglot to provide continuously updated candidates
 
-This is the usage recommended by the Eglot author. The LSP server assumes that
-the candidates are retrieved on every change to the buffer and we can rely on
-the LSP server to do the heavy lifting and provide a continuously update list of
-completions. The problem is that LSP servers are unaware of Emacs
-~completion-styles~, therefore the candidates from the language server are only
-post-filtered by the completion style.
+The LSP server assumes that the candidates are retrieved on every change to the
+buffer and we can rely on the LSP server to do the heavy lifting and provide a
+continuously update list of completions. The problem is that LSP servers are
+unaware of Emacs ~completion-styles~, therefore the candidates from the language
+server are only post-filtered by the completion style.
 
 Corfu retrieves the candidate completion table once at the beginning of a
 completion session and doesn't reload it while the word is being typed. This is
@@ -99,122 +212,27 @@ example for ~haskell-language-server~ to request 200 completion candidates:
       '((haskell (maxCompletions . 200))))
 #+end_src
 
-* Configuring Corfu for LSP mode
+*** Making a Cape Super Capf for Eglot
 
-[[https://github.com/emacs-lsp/lsp-mode][LSP mode]] is an Emacs package which
-provides an alternative to Eglot as an LSP client for Emacs. Like Eglot, it provides
-completions for a wide array of languages and types. It does this by consulting
-external LSP server processes. LSP servers look at the text in the region and send a list of
-suggested completions.
-
-**** Example configuration with flex
-
-The main thing you need to tune is the completion style. LSP servers do not know
-about or respect the "completion style" in emacs (they have their own "styles").
-For example, with text ~foo~ they may provide completions ~foobar, frodo, tofoo,
-atafondillo~, etc. So here the local emacs style you configure matters. If you
-have setup a "prefix-only" emacs style like ~basic~, all those completions the LSP
-server provided will be _filtered_; only ~foobar~ in the list above will be shown.
-If you want to use a builtin completion style it is recommended to either use
-~substring~ or ~flex~. The ~substring~ style is slightly limited in that it matches
-substrings only, so you will get the candidates ~foobar~ and ~tofoo~. The ~flex~ style
-matches all of the candidates.
+When we’re in ~eglot-mode~ we want more than the ~eglot-completion-at-point~
+function provides. In the following example, we use Cape’s ~cape-super-capf~
+function to compose our own completion at point using [[https://github.com/joaotavora/eglot][eglot]]’s
+~eglot-completion-at-point~, [[https://github.com/minad/tempel][tempel]]’s ~tempel-expand~ and Cape’s ~cape-file~.
 
 #+begin_src emacs-lisp
-  (use-package lsp-mode
-    :custom
-    (lsp-completion-provider :none) ;; we use Corfu!
-    :init
-    (defun my/lsp-mode-setup-completion ()
-      (setf (alist-get 'styles (alist-get 'lsp-capf completion-category-defaults))
-            '(flex))) ;; Configure flex
-    :hook
-    (lsp-completion-mode . my/lsp-mode-setup-completion))
+  (defun my/eglot-capf ()
+    (setq-local completion-at-point-functions
+                (list (cape-super-capf
+                       #'eglot-completion-at-point
+                       #'tempel-expand
+                       #'cape-file))))
+
+  (add-hook 'eglot-managed-mode-hook #'my/eglot-capf)
 #+end_src
-
-**** Basic example configuration with orderless
-
-An example of a much more flexible and powerful Emacs completion style is
-[[https://github.com/oantolin/orderless][Orderless]], which can find text anywhere in the string. You can even use spaces
-in the buffer to add additional regex or normal searches. And the beauty is with
-Corfu and Orderless, this filtering and selection happens instantly in Emacs,
-without having to re-contact the LSP server! This can be much faster for slow
-servers.
-
-#+begin_src emacs-lisp
-  (use-package orderless
-    :init
-    ;; Tune the global completion style settings to your liking!
-    ;; This affects the minibuffer and non-lsp completion at point.
-    (setq completion-styles '(orderless partial-completion basic)
-          completion-category-defaults nil
-          completion-category-overrides nil))
-
-  (use-package lsp-mode
-    :custom
-    (lsp-completion-provider :none) ;; we use Corfu!
-    :init
-    (defun my/lsp-mode-setup-completion ()
-      (setf (alist-get 'styles (alist-get 'lsp-capf completion-category-defaults))
-            '(orderless))) ;; Configure orderless
-    :hook
-    (lsp-completion-mode . my/lsp-mode-setup-completion))
-#+end_src
-
-**** Advanced example configuration with orderless
-
-To make sure every single completion candidate comes through, we use Orderless'
-"dispatcher" capability to setup the ~orderless-flex~ style for its 1st search
-term (the string you are completing). You can skip this if you prefer to filter
-a bit what the LSP servers has provided when Corfu first pops up (I mean, did I
-really type ~foo~ if I wanted ~atafondillo~?).
-
-#+begin_src emacs-lisp
-  ;; Optional cape package.
-  ;; See the Cape README for more tweaks!
-  (use-package cape)
-
-  (use-package orderless
-    :init
-    ;; Tune the global completion style settings to your liking!
-    ;; This affects the minibuffer and non-lsp completion at point.
-    (setq completion-styles '(orderless partial-completion basic)
-          completion-category-defaults nil
-          completion-category-overrides nil))
-
-  (use-package lsp-mode
-    :custom
-    (lsp-completion-provider :none) ;; we use Corfu!
-
-    :init
-    (defun my/orderless-dispatch-flex-first (_pattern index _total)
-      (and (eq index 0) 'orderless-flex))
-
-    (defun my/lsp-mode-setup-completion ()
-      (setf (alist-get 'styles (alist-get 'lsp-capf completion-category-defaults))
-            '(orderless)))
-
-    ;; Optionally configure the first word as flex filtered.
-    (add-hook 'orderless-style-dispatchers #'my/orderless-dispatch-flex-first nil 'local)
-
-    ;; Optionally configure the cape-capf-buster.
-    (setq-local completion-at-point-functions (list (cape-capf-buster #'lsp-completion-at-point)))
-
-    :hook
-    (lsp-completion-mode . my/lsp-mode-setup-completion))
-#+end_src
-
-The one additional feature we have used here is [[https://github.com/minad/cape][Cape]]'s ~cape-capf-buster~. This
-also isn't entirely necessary, but it gives some nicer behavior when you alter
-the original text during completion (e.g. while completing ~get~, you delete back
-to ~ge~).
-
-See below for examples of grouping results from other completion sources using
-Cape.
 
 * Configuring Corfu for EXWM
 
-If you use Corfu in the minibuffer below an X11 window, the Corfu childframe is
+If you use Corfu in the minibuffer below an X11 window, the Corfu child-frame is
 displayed beneath the X11 window, rendering candidates invisible. In order to
 keep all candidates visible in this scenario use the following code:
 
@@ -259,7 +277,7 @@ extension, which is part of Corfu itself.
                                         exwm-workspace--current))))
 #+end_src
 
-* Transfer to the minibuffer
+* Transfer completion to the minibuffer
 
 If you want to transfer the Corfu popup completion to the minibuffer during the
 process you can use the function ~corfu-move-to-minibuffer~ which is defined in
@@ -274,11 +292,11 @@ terms of ~consult-completion-in-region~. Maybe this is sometimes useful?
   (define-key corfu-map "\M-m" #'corfu-move-to-minibuffer)
 #+end_src
 
-* Using CAPE to tweak and combine CAPF's
+* Using Cape to tweak and combine Capfs
 
 Corfu works with traditional Emacs completion backends called completion at
-point functions (CAPF's). [[https://github.com/minad/cape][Cape]] provides some additional simple backends as
-CAPF's, which can be used directly. It also allows you to _tweak_ them, and even
+point functions (Capfs). [[https://github.com/minad/cape][Cape]] provides some additional simple backends as
+Capfs, which can be used directly. It also allows you to _tweak_ them, and even
 /composite/ them. This examples shows how to set up emacs-lisp mode with a
 "super-capf" composed of two different sources: the normal
 ~elisp-completion-at-point~ completions and dabbrev candidates from ~cape-dabbrev~.
@@ -316,24 +334,6 @@ Here's an example of cape working to combine emacs-lisp and dabbrev completion c
 
 [[https://user-images.githubusercontent.com/93749/169111128-088ae219-a4e1-433d-8051-37b00d503917.png]]
 
-** Making a Cape Super CAPF for Eglot
-
-When we’re in ~eglot-mode~ we want more than the ~eglot-completion-at-point~
-function provides. In the following example, we use Cape’s ~cape-super-capf~
-function to compose our own completion at point using [[https://github.com/joaotavora/eglot][eglot]]’s
-~eglot-completion-at-point~, [[https://github.com/minad/tempel][tempel]]’s ~tempel-expand~ and Cape’s ~cape-file~.
-
-#+begin_src emacs-lisp
-  (defun my/eglot-capf ()
-    (setq-local completion-at-point-functions
-                (list (cape-super-capf
-                       #'eglot-completion-at-point
-                       #'tempel-expand
-                       #'cape-file))))
-
-  (add-hook 'eglot-managed-mode-hook #'my/eglot-capf)
-#+end_src
-
 * Auto trigger commands
 
 If Corfu is not triggering completion with ~corfu-auto~ it can be the case that
@@ -342,7 +342,7 @@ registered in the list ~corfu-auto-commands~. You can fix this by adding the
 commands you are missing to the list.
 
 #+begin_src emacs-lisp
-(add-to-list 'corfu-auto-commands 'some-special-insert-command)
+  (add-to-list 'corfu-auto-commands 'some-special-insert-command)
 #+end_src
 
 * Using together with [[https://github.com/raxod502/prescient.el][prescient.el]]
@@ -352,9 +352,9 @@ available for Corfu: =corfu-prescient= (available on MELPA). The mode provided b
 the package configures the filtering settings that Corfu uses (~completion-styles~
 and family) buffer locally and configures Corfu's sorting globally.
 
-#+begin_src
-;; After installing the package
-(corfu-prescient-mode 1)
+#+begin_src emacs-lisp
+  ;; After installing the package
+  (corfu-prescient-mode 1)
 #+end_src
 
 * TAB-and-Go completion
