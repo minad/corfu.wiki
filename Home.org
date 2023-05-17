@@ -121,9 +121,9 @@ Cape.
 Eglot is an Emacs packages which provide completions for a wide array of
 languages and types. It does this by consulting external LSP language server
 processes. LSP servers look at the text in the region and send a list of
-suggested completions. Corfu can be used with Eglot in two modes of operation:
+suggested completions.
 
-*** 1. Mode: Use Eglot to provide continuously updated candidates
+*** Continuously update the candidates
 
 The LSP server assumes that the candidates are retrieved on every change to the
 buffer and we can rely on the LSP server to do the heavy lifting and provide a
@@ -145,31 +145,34 @@ ensures that the completion table is refreshed such that the candidates are
 always obtained again from the server.
 
 #+begin_src emacs-lisp
-  (advice-add 'eglot-completion-at-point :around #'cape-wrap-buster)
+(advice-add 'eglot-completion-at-point :around #'cape-wrap-buster)
 #+end_src
 
 Retrieving the candidates on every key press can be seen as a disadvantage,
-since it decreases performance. If the candidates are instead kept for longer we
-can use post-filtering with a completion style like Orderless. This matters in
-particular if your language server returns many candidates (or even a complete
-set of candidates) right away on the first invocation of completion. See the
-next section.
+since it decreases performance. This matters in particular if your language
+server returns many candidates (or even a complete set of candidates) right away
+on the first invocation of completion. Depending on your language server you may
+or may not want the =cape-wrap-buster=. See also the next section about requesting
+more candidates from the Lsp server by default.
 
-*** 2. Mode: Filter list of all possible completions with completion-style like Orderless
+Corfu supports the Orderless completion style. As soon as you press ~M-SPC~, a
+space is inserted and Orderless filtering starts. The candidates are not updated
+again from the server. Instead the existing candidates are only post-filtered
+with Orderless. This feature works always, with or without =cape-wrap-buster=.
+Note that this feature is Orderless-specific. See the next section.
+
+*** Filter list of all possible completions with completion-style like Orderless
 
 Instead of relying on the LSP server to continuously filter the list of possible
-completions, we can use it to provide a large list of possible completions once
-at the start of the completion and then filter that list with a completion
-style.
+completions, we can use a completion style like Orderless to filter that list.
 
-Eglot adjusts the completion styles. It sets the style for the ~eglot~ category to
-~flex~ in ~completion-category-defaults~. The ~flex~ style is not used to do any
-"flex" or "fuzzy" matching, Eglot uses it mainly to provide highlighting. In LSP
-interactions the completion candidate filtering logic is determined by the LSP
-server outside of Emacs's control.
-
-If you want to use Eglot in combination with Orderless or another completion
-style you can override this setting. However please be aware of the limitations.
+Eglot adjusts the completion styles by default. It sets the style for the ~eglot~
+category to ~flex~ in ~completion-category-defaults~. The ~flex~ style is not used to
+do any "flex" or "fuzzy" matching, Eglot uses it mainly to provide highlighting.
+In LSP interactions the completion candidate filtering logic is determined by
+the LSP server outside of Emacs's control. If you want to use Eglot in
+combination with Orderless or another completion style you should override this
+setting.
 
 #+begin_src emacs-lisp
 ;; Option 1: Specify explicitly to use Orderless for Eglot
@@ -178,20 +181,21 @@ style you can override this setting. However please be aware of the limitations.
 ;; Option 2: Undo the Eglot modification of completion-category-defaults
 (with-eval-after-load 'eglot
    (setq completion-category-defaults nil))
+
+;; Enable cache busting, depending on if your server returns
+;; sufficiently many candidates in the first place.
+(advice-add 'eglot-completion-at-point :around #'cape-wrap-buster)
 #+end_src
 
-This will only works if Eglot returns all or sufficiently many candidates in the
-first place. Servers usually limit the completion candidates to a small number,
-to avoid sending large amounts of data over the JSONRPC protocol. If the server
-does not guarantee returning all valid completions matching the prefix, you will
-miss potentially valid completions. Note that it may be necessary to increase
-the number of returned candidates as described in the next section. This may
-lead to higher GC pressure.
+Depending on if Eglot returns all or sufficiently many candidates in the first
+place you may or may not need the =cape-wrap-buster=. Servers usually limit the
+completion candidates to a small number, to avoid sending large amounts of data
+over the JSONRPC protocol. If the server does not guarantee returning all valid
+completions matching the prefix, you will miss potentially valid completions. In
+case of doubt, use =cape-wrap-buster=.
 
-*This important point is worth repeating*: Configuring Orderless or any other
-"flexible" completion style within Emacs will not affect what completions your
-LSP server provides. These styles can nevertheless be useful for quickly filtering
-the list of returned candidates, if you keep the limitations in mind.
+As alternative you can increase the number of returned candidates as described
+in the next section. This may lead to higher GC pressure.
 
 *** Requesting more completions from your LSP server with ~eglot-workspace-configuration~
 
