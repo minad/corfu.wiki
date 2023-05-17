@@ -15,8 +15,8 @@ send a list of suggested completions.
 
 The main thing you need to tune is the completion style. LSP servers do not know
 about or respect the "completion style" in Emacs (they have their own "styles").
-For example, with text ~foo~ they may provide completions ~foobar, frodo, tofoo,
-atafondillo~, etc. So here the local Emacs style you configure matters. If you
+For example, with text ~foo~ they may provide completions ~foobar~, ~frodo~, ~tofoo~,
+~atafondillo~, etc. So here the local Emacs style you configure matters. If you
 have setup a "prefix-only" Emacs style like ~basic~, all those completions the LSP
 server provided will be filtered; only ~foobar~ in the list above will be shown.
 If you want to use a builtin completion style it is recommended to either use
