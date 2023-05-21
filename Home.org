@@ -393,3 +393,23 @@ version only including space is this:
                                     (insert " ")))
 
 #+end_src
+
+* Combined sorting
+
+Sometimes, sorting using corfu-sort-function is wanted on top of display-sort-function.
+For example, when recency based sorting is wanted in addition to the sorting provided by an LSP backend (e.g. corfu-history on top of lsp-mode completion). This can be done by using the following combined sorting function:
+
+#+begin_src emacs-lisp
+(defun my-corfu-combined-sort (candidates)
+  "Sort CANDIDATES using both display-sort-function and corfu-sort-function."
+  (let ((candidates
+         (let ((display-sort-func (corfu--metadata-get 'display-sort-function)))
+           (if display-sort-func
+               (funcall display-sort-func candidates)
+             candidates))))
+    (if corfu-sort-function
+        (funcall corfu-sort-function candidates)
+      candidates)))
+
+(setq corfu-sort-override-function #'my-corfu-combined-sort)
+#+end_src
