@@ -296,7 +296,7 @@ terms of ~consult-completion-in-region~. Maybe this is sometimes useful?
   (define-key corfu-map "\M-m" #'corfu-move-to-minibuffer)
 #+end_src
 
-** Same key used for both the separator and the insertion
+* Same key used for both the separator and the insertion
 
 One might want to set a separator using a key, and when pressing that key twice, it inserts the selected candidate. This saves a keypress and is particularly efficient with "SPC".
 
