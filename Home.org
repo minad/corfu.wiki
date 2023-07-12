@@ -281,26 +281,13 @@ extension, which is part of Corfu itself.
                                         exwm-workspace--current))))
 #+end_src
 
-* Transfer completion to the minibuffer
-
-If you want to transfer the Corfu popup completion to the minibuffer during the
-process you can use the function ~corfu-move-to-minibuffer~ which is defined in
-terms of ~consult-completion-in-region~. Maybe this is sometimes useful?
-
-#+begin_src emacs-lisp
-  (defun corfu-move-to-minibuffer ()
-    (interactive)
-    (let ((completion-extra-properties corfu--extra)
-          completion-cycle-threshold completion-cycling)
-      (apply #'consult-completion-in-region completion-in-region--data)))
-  (define-key corfu-map "\M-m" #'corfu-move-to-minibuffer)
-#+end_src
-
 * Same key used for both the separator and the insertion
 
-One might want to set a separator using a key, and when pressing that key twice, it inserts the selected candidate. This saves a keypress and is particularly efficient with "SPC".
+One might want to set a separator using a key, and when pressing that key twice,
+it inserts the selected candidate. This saves a keypress and is particularly
+efficient with "SPC".
 
-This code can do this :
+This code can do this:
 
 #+begin_src emacs-lisp
 
@@ -312,25 +299,26 @@ This code can do this :
     (lambda ()
       (interactive)
       (if current-prefix-arg
-	  ;;we suppose that we want leave the word like that, so do a space
-	  (progn 
-	    (corfu-quit)
-	    (insert " "))
-	(if (and (= (char-before) corfu-separator)
-		 (or
-		  ;; check if space, return or nothing after
-		  (not (char-after))
-		  (= (char-after) ?\s)
-		  (= (char-after) ?\n)))
-	    (progn
-	      (corfu-insert)
-	      (insert " "))
-	  (corfu-insert-separator)))))
+          ;;we suppose that we want leave the word like that, so do a space
+          (progn
+            (corfu-quit)
+            (insert " "))
+        (if (and (= (char-before) corfu-separator)
+                 (or
+                  ;; check if space, return or nothing after
+                  (not (char-after))
+                  (= (char-after) ?\s)
+                  (= (char-after) ?\n)))
+            (progn
+              (corfu-insert)
+              (insert " "))
+          (corfu-insert-separator)))))
 
 #+end_src
 
-Now you can type "spc" to insert a separator, and "spc spc" to insert the current candidate.
-Moreover, if you do C-u and then separator, it leaves the word as it is, without completion, and inserts a space.
+Now you can type "spc" to insert a separator, and "spc spc" to insert the
+current candidate. Moreover, if you do C-u and then separator, it leaves the
+word as it is, without completion, and inserts a space.
 
 * Using Cape to tweak and combine Capfs
 
@@ -370,7 +358,8 @@ mode's completions.
   (add-hook 'emacs-lisp-mode-hook #'my/setup-elisp)
 #+end_src
 
-Here's an example of cape working to combine emacs-lisp and dabbrev completion candidates, with corfu, kind-icons, and orderless completion style in-buffer:
+Here's an example of cape working to combine emacs-lisp and dabbrev completion
+candidates, with corfu, kind-icons, and orderless completion style in-buffer:
 
 [[https://user-images.githubusercontent.com/93749/169111128-088ae219-a4e1-433d-8051-37b00d503917.png]]
 
@@ -432,8 +421,11 @@ version only including space is this:
 
 * Combined sorting
 
-Sometimes, sorting using corfu-sort-function is wanted on top of display-sort-function.
-For example, when recency based sorting is wanted in addition to the sorting provided by an LSP backend (e.g. corfu-history on top of lsp-mode completion). This can be done by using the following combined sorting function:
+Sometimes, sorting using corfu-sort-function is wanted on top of
+display-sort-function. For example, when recency based sorting is wanted in
+addition to the sorting provided by an LSP backend (e.g. corfu-history on top of
+lsp-mode completion). This can be done by using the following combined sorting
+function:
 
 #+begin_src emacs-lisp
 (defun my-corfu-combined-sort (candidates)
