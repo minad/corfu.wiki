@@ -218,14 +218,14 @@ example for ~haskell-language-server~ to request 200 completion candidates:
 *** Making a Cape Super Capf for Eglot
 
 When we’re in ~eglot-mode~ we want more than the ~eglot-completion-at-point~
-function provides. In the following example, we use Cape’s ~cape-super-capf~
+function provides. In the following example, we use Cape’s ~cape-capf-super~
 function to compose our own completion at point using [[https://github.com/joaotavora/eglot][eglot]]’s
 ~eglot-completion-at-point~, [[https://github.com/minad/tempel][tempel]]’s ~tempel-expand~ and Cape’s ~cape-file~.
 
 #+begin_src emacs-lisp
 (defun my/eglot-capf ()
   (setq-local completion-at-point-functions
-              (list (cape-super-capf
+              (list (cape-capf-super
                      #'eglot-completion-at-point
                      #'tempel-expand
                      #'cape-file))))
@@ -323,7 +323,7 @@ Corfu works with traditional Emacs completion backends called completion at
 point functions (Capfs). [[https://github.com/minad/cape][Cape]] provides some additional simple backends as
 Capfs, which can be used directly. It also allows you to _tweak_ them, and even
 /composite/ them. This examples shows how to set up emacs-lisp mode with a
-"super-capf" composed of two different sources: the normal
+super Capf composed of two different sources: the normal
 ~elisp-completion-at-point~ completions and dabbrev candidates from ~cape-dabbrev~.
 This is great while hacking on emacs-lisp files, when the symbols aren't yet
 known to Emacs, for example. Corfu will pop-up with /both/ symbols known to emacs,
@@ -345,7 +345,7 @@ mode's completions.
 
 (defun my/setup-elisp ()
   (setq-local completion-at-point-functions
-              `(,(cape-super-capf
+              `(,(cape-capf-super
                   (cape-capf-predicate
                    #'elisp-completion-at-point
                    #'my/ignore-elisp-keywords)
