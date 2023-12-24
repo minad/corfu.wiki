@@ -25,15 +25,15 @@ substrings only, so you will get the candidates ~foobar~ and ~tofoo~. The ~flex~
 matches all of the candidates.
 
 #+begin_src emacs-lisp
-  (use-package lsp-mode
-    :custom
-    (lsp-completion-provider :none) ;; we use Corfu!
-    :init
-    (defun my/lsp-mode-setup-completion ()
-      (setf (alist-get 'styles (alist-get 'lsp-capf completion-category-defaults))
-            '(flex))) ;; Configure flex
-    :hook
-    (lsp-completion-mode . my/lsp-mode-setup-completion))
+(use-package lsp-mode
+  :custom
+  (lsp-completion-provider :none) ;; we use Corfu!
+  :init
+  (defun my/lsp-mode-setup-completion ()
+    (setf (alist-get 'styles (alist-get 'lsp-capf completion-category-defaults))
+          '(flex))) ;; Configure flex
+  :hook
+  (lsp-completion-mode . my/lsp-mode-setup-completion))
 #+end_src
 
 *** Basic example configuration with orderless
@@ -46,23 +46,23 @@ without having to re-contact the LSP server! This can be much faster for slow
 servers.
 
 #+begin_src emacs-lisp
-  (use-package orderless
-    :init
-    ;; Tune the global completion style settings to your liking!
-    ;; This affects the minibuffer and non-lsp completion at point.
-    (setq completion-styles '(orderless partial-completion basic)
-          completion-category-defaults nil
-          completion-category-overrides nil))
+(use-package orderless
+  :init
+  ;; Tune the global completion style settings to your liking!
+  ;; This affects the minibuffer and non-lsp completion at point.
+  (setq completion-styles '(orderless partial-completion basic)
+        completion-category-defaults nil
+        completion-category-overrides nil))
 
-  (use-package lsp-mode
-    :custom
-    (lsp-completion-provider :none) ;; we use Corfu!
-    :init
-    (defun my/lsp-mode-setup-completion ()
-      (setf (alist-get 'styles (alist-get 'lsp-capf completion-category-defaults))
-            '(orderless))) ;; Configure orderless
-    :hook
-    (lsp-completion-mode . my/lsp-mode-setup-completion))
+(use-package lsp-mode
+  :custom
+  (lsp-completion-provider :none) ;; we use Corfu!
+  :init
+  (defun my/lsp-mode-setup-completion ()
+    (setf (alist-get 'styles (alist-get 'lsp-capf completion-category-defaults))
+          '(orderless))) ;; Configure orderless
+  :hook
+  (lsp-completion-mode . my/lsp-mode-setup-completion))
 #+end_src
 
 *** Advanced example configuration with orderless
@@ -74,36 +74,36 @@ a bit what the LSP servers has provided when Corfu first pops up (I mean, did I
 really type ~foo~ if I wanted ~atafondillo~?).
 
 #+begin_src emacs-lisp
-  ;; Optional cape package.
-  ;; See the Cape README for more tweaks!
-  (use-package cape)
+;; Optional cape package.
+;; See the Cape README for more tweaks!
+(use-package cape)
 
-  (use-package orderless
-    :init
-    ;; Tune the global completion style settings to your liking!
-    ;; This affects the minibuffer and non-lsp completion at point.
-    (setq completion-styles '(orderless partial-completion basic)
-          completion-category-defaults nil
-          completion-category-overrides nil))
+(use-package orderless
+  :init
+  ;; Tune the global completion style settings to your liking!
+  ;; This affects the minibuffer and non-lsp completion at point.
+  (setq completion-styles '(orderless partial-completion basic)
+        completion-category-defaults nil
+        completion-category-overrides nil))
 
-  (use-package lsp-mode
-    :custom
-    (lsp-completion-provider :none) ;; we use Corfu!
+(use-package lsp-mode
+  :custom
+  (lsp-completion-provider :none) ;; we use Corfu!
 
-    :init
-    (defun my/orderless-dispatch-flex-first (_pattern index _total)
-      (and (eq index 0) 'orderless-flex))
+  :init
+  (defun my/orderless-dispatch-flex-first (_pattern index _total)
+    (and (eq index 0) 'orderless-flex))
 
-    (defun my/lsp-mode-setup-completion ()
-      (setf (alist-get 'styles (alist-get 'lsp-capf completion-category-defaults))
-            '(orderless))
-      ;; Optionally configure the first word as flex filtered.
-      (add-hook 'orderless-style-dispatchers #'my/orderless-dispatch-flex-first nil 'local)
-      ;; Optionally configure the cape-capf-buster.
-      (setq-local completion-at-point-functions (list (cape-capf-buster #'lsp-completion-at-point))))
+  (defun my/lsp-mode-setup-completion ()
+    (setf (alist-get 'styles (alist-get 'lsp-capf completion-category-defaults))
+          '(orderless))
+    ;; Optionally configure the first word as flex filtered.
+    (add-hook 'orderless-style-dispatchers #'my/orderless-dispatch-flex-first nil 'local)
+    ;; Optionally configure the cape-capf-buster.
+    (setq-local completion-at-point-functions (list (cape-capf-buster #'lsp-completion-at-point))))
 
-    :hook
-    (lsp-completion-mode . my/lsp-mode-setup-completion))
+  :hook
+  (lsp-completion-mode . my/lsp-mode-setup-completion))
 #+end_src
 
 The one additional feature we have used here is [[https://github.com/minad/cape][Cape]]'s ~cape-capf-buster~. This
@@ -223,14 +223,14 @@ function to compose our own completion at point using [[https://github.com/joaot
 ~eglot-completion-at-point~, [[https://github.com/minad/tempel][tempel]]’s ~tempel-expand~ and Cape’s ~cape-file~.
 
 #+begin_src emacs-lisp
-  (defun my/eglot-capf ()
-    (setq-local completion-at-point-functions
-                (list (cape-super-capf
-                       #'eglot-completion-at-point
-                       #'tempel-expand
-                       #'cape-file))))
+(defun my/eglot-capf ()
+  (setq-local completion-at-point-functions
+              (list (cape-super-capf
+                     #'eglot-completion-at-point
+                     #'tempel-expand
+                     #'cape-file))))
 
-  (add-hook 'eglot-managed-mode-hook #'my/eglot-capf)
+(add-hook 'eglot-managed-mode-hook #'my/eglot-capf)
 #+end_src
 
 * Configuring Corfu for EXWM
@@ -289,30 +289,28 @@ efficient with "SPC".
 This code can do this:
 
 #+begin_src emacs-lisp
+;; SPC as separator
+(setq corfu-separator 32)
 
-  ;; SPC as separator
-  (setq corfu-separator 32)
-
-  ;; highly recommanded to use corfu-separator with "32" (space)
-  (define-key corfu-map (kbd "SPC")
-    (lambda ()
-      (interactive)
-      (if current-prefix-arg
-          ;;we suppose that we want leave the word like that, so do a space
+;; highly recommanded to use corfu-separator with "32" (space)
+(define-key corfu-map (kbd "SPC")
+  (lambda ()
+    (interactive)
+    (if current-prefix-arg
+        ;;we suppose that we want leave the word like that, so do a space
+        (progn
+          (corfu-quit)
+          (insert " "))
+      (if (and (= (char-before) corfu-separator)
+               (or
+                ;; check if space, return or nothing after
+                (not (char-after))
+                (= (char-after) ?\s)
+                (= (char-after) ?\n)))
           (progn
-            (corfu-quit)
+            (corfu-insert)
             (insert " "))
-        (if (and (= (char-before) corfu-separator)
-                 (or
-                  ;; check if space, return or nothing after
-                  (not (char-after))
-                  (= (char-after) ?\s)
-                  (= (char-after) ?\n)))
-            (progn
-              (corfu-insert)
-              (insert " "))
-          (corfu-insert-separator)))))
-
+        (corfu-insert-separator)))))
 #+end_src
 
 Now you can type "spc" to insert a separator, and "spc spc" to insert the
@@ -341,20 +339,20 @@ There are lots of ways to composite together and tweak CAPFs, to supplement your
 mode's completions.
 
 #+begin_src emacs-lisp
-  (defun my/ignore-elisp-keywords (cand)
-    (or (not (keywordp cand))
-        (eq (char-after (car completion-in-region--data)) ?:)))
+(defun my/ignore-elisp-keywords (cand)
+  (or (not (keywordp cand))
+      (eq (char-after (car completion-in-region--data)) ?:)))
 
-  (defun my/setup-elisp ()
-    (setq-local completion-at-point-functions
-                `(,(cape-super-capf
-                    (cape-capf-predicate
-                     #'elisp-completion-at-point
-                     #'my/ignore-elisp-keywords)
-                    #'cape-dabbrev)
-                  cape-file)
-                cape-dabbrev-min-length 5))
-  (add-hook 'emacs-lisp-mode-hook #'my/setup-elisp)
+(defun my/setup-elisp ()
+  (setq-local completion-at-point-functions
+              `(,(cape-super-capf
+                  (cape-capf-predicate
+                   #'elisp-completion-at-point
+                   #'my/ignore-elisp-keywords)
+                  #'cape-dabbrev)
+                cape-file)
+              cape-dabbrev-min-length 5))
+(add-hook 'emacs-lisp-mode-hook #'my/setup-elisp)
 #+end_src
 
 Here's an example of cape working to combine emacs-lisp and dabbrev completion
@@ -370,7 +368,7 @@ registered in the list ~corfu-auto-commands~. You can fix this by adding the
 commands you are missing to the list.
 
 #+begin_src emacs-lisp
-  (add-to-list 'corfu-auto-commands 'some-special-insert-command)
+(add-to-list 'corfu-auto-commands 'some-special-insert-command)
 #+end_src
 
 * Using together with [[https://github.com/raxod502/prescient.el][prescient.el]]
@@ -381,8 +379,8 @@ the package configures the filtering settings that Corfu uses (~completion-style
 and family) buffer locally and configures Corfu's sorting globally.
 
 #+begin_src emacs-lisp
-  ;; After installing the package
-  (corfu-prescient-mode 1)
+;; After installing the package
+(corfu-prescient-mode 1)
 #+end_src
 
 * TAB-and-Go completion
