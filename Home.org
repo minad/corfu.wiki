@@ -257,29 +257,6 @@ keep all candidates visible in this scenario use the following code:
                                         exwm-workspace--current))))
 #+end_src
 
-If you additionally use =corfu-doc=, then the same situation above also applies to
-child frames created by =corfu-doc=. To fix analogously, use the following code.
-Note that =corfu-doc= has been deprecated in favor of the =corfu-popupinfo=
-extension, which is part of Corfu itself.
-
-#+begin_src emacs-lisp
-(advice-add #'corfu-doc--make-frame :around
-            (defun +corfu-doc--make-frame-a (oldfun &rest args)
-              (cl-letf (((symbol-function #'frame-parent)
-                         (lambda (frame)
-                           (or (frame-parameter frame 'parent-frame)
-                               exwm-workspace--current))))
-                (apply oldfun args))
-              (when exwm--connection
-                (set-frame-parameter corfu-doc--frame 'parent-frame nil))))
-
-(advice-add #'corfu-doc--redirect-focus :override
-            (defun +corfu-doc--redirect-focus ()
-              (redirect-frame-focus corfu-doc--frame
-                                    (or (frame-parent corfu-doc--frame)
-                                        exwm-workspace--current))))
-#+end_src
-
 * Same key used for both the separator and the insertion
 
 One might want to set a separator using a key, and when pressing that key twice,
