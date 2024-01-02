@@ -235,7 +235,7 @@ function to compose our own completion at point using [[https://github.com/joaot
 
 * Configuring Corfu for EXWM
 
-*NOTE*: Since [[https://github.com/minad/corfu/commit/1c53066c413faac4afe853153fdb00475c3e4c78][1c53066c]] EXWM is fully supported.
+*NOTE*: Since [[https://github.com/minad/corfu/commit/1c53066c413faac4afe853153fdb00475c3e4c78][1c53066c]] EXWM is supported.
 
 If you use Corfu in the minibuffer below an X11 window, the Corfu child-frame is
 displayed beneath the X11 window, rendering candidates invisible. In order to
