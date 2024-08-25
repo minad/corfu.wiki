@@ -233,32 +233,6 @@ function to compose our own completion at point using [[https://github.com/joaot
 (add-hook 'eglot-managed-mode-hook #'my/eglot-capf)
 #+end_src
 
-* Configuring Corfu for EXWM
-
-*NOTE*: Since [[https://github.com/minad/corfu/commit/1c53066c413faac4afe853153fdb00475c3e4c78][1c53066c]] EXWM is supported.
-
-If you use Corfu in the minibuffer below an X11 window, the Corfu child-frame is
-displayed beneath the X11 window, rendering candidates invisible. In order to
-keep all candidates visible in this scenario use the following code:
-
-#+begin_src emacs-lisp
-(advice-add #'corfu--make-frame :around
-            (defun +corfu--make-frame-a (oldfun &rest args)
-              (cl-letf (((symbol-function #'frame-parent)
-                         (lambda (frame)
-                           (or (frame-parameter frame 'parent-frame)
-                               exwm-workspace--current))))
-                (apply oldfun args))
-              (when exwm--connection
-                (set-frame-parameter corfu--frame 'parent-frame nil))))
-
-(advice-add #'corfu--popup-redirect-focus :override
-            (defun +corfu--popup-redirect-focus-a ()
-              (redirect-frame-focus corfu--frame
-                                    (or (frame-parent corfu--frame)
-                                        exwm-workspace--current))))
-#+end_src
-
 * Same key used for both the separator and the insertion
 
 One might want to set a separator using a key, and when pressing that key twice,
